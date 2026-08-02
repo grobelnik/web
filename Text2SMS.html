@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="sl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kratko sporočilo — tri različice</title>
+<style>
+:root{
+  --paper:#f7f4ee; --card:#fffdfa; --sunk:#f1ece3;
+  --ink:#1f1b17; --ink2:#5d5449; --ink3:#8f8578; --line:#e6ded0; --line2:#d6cab4;
+  --accent:#9b2c3f; --accent-soft:rgba(155,44,63,.10);
+  --formal:#2f5d8c;  --formal-bg:#eef3f9;
+  --neformal:#15795c; --neformal-bg:#e9f5f0;
+  --presern:#8b3a52;  --presern-bg:#f9eef1;
+  --ok:#15795c; --warn:#a8620f; --err:#b3261e;
+  --r:18px;
+  --shadow:0 1px 2px rgba(70,50,25,.05),0 10px 30px -16px rgba(70,50,25,.28);
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times New Roman",serif;
+  --sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+}
+html[data-t="dark"]{
+  --paper:#121116; --card:#1b1a21; --sunk:#16151b;
+  --ink:#efeae2; --ink2:#b2aa9f; --ink3:#807870; --line:#2c2a34; --line2:#3b3846;
+  --accent:#ef9aa9; --accent-soft:rgba(239,154,169,.13);
+  --formal:#8fb4e8;  --formal-bg:#182130;
+  --neformal:#63d2ae; --neformal-bg:#132622;
+  --presern:#ef9aa9;  --presern-bg:#291a20;
+  --ok:#63d2ae; --warn:#e0a35a; --err:#f18b83;
+  --shadow:0 1px 2px rgba(0,0,0,.35),0 12px 34px -18px rgba(0,0,0,.9);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--paper); color:var(--ink); font-family:var(--sans); font-size:16px;
+  line-height:1.55; -webkit-font-smoothing:antialiased;
+  background-image:
+    radial-gradient(ellipse 70% 50% at 10% -5%, var(--accent-soft), transparent 60%),
+    radial-gradient(ellipse 60% 45% at 95% 3%, rgba(47,93,140,.07), transparent 60%);
+  background-attachment:fixed;
+}
+.wrap{max-width:920px;margin:0 auto;padding:30px 20px 80px}
+
+/* header */
+header{display:flex;align-items:flex-start;gap:14px;margin-bottom:22px}
+.brand{flex:1;min-width:0}
+h1{font-family:var(--serif);font-weight:600;letter-spacing:-.015em;
+   font-size:clamp(27px,4.8vw,38px);line-height:1.12;margin:0 0 7px}
+h1 em{font-style:italic;color:var(--accent)}
+.sub{margin:0;color:var(--ink2);font-size:14.5px;max-width:60ch}
+.tools{display:flex;gap:7px;flex-shrink:0;position:relative}
+.icon-btn{background:var(--card);border:1px solid var(--line);color:var(--ink2);
+  width:38px;height:38px;border-radius:11px;cursor:pointer;display:grid;place-items:center;
+  transition:.16s;padding:0}
+.icon-btn:hover{border-color:var(--line2);color:var(--ink);transform:translateY(-1px)}
+.icon-btn[aria-expanded="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+html[data-t="dark"] .icon-btn[aria-expanded="true"]{color:#1b1a21}
+
+/* settings popover */
+.pop{position:absolute;top:46px;right:0;width:290px;background:var(--card);
+  border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);
+  padding:15px;z-index:20;display:none}
+.pop.on{display:block;animation:pop .16s ease-out both}
+@keyframes pop{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.pop h3{margin:0 0 4px;font-size:11.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--ink3)}
+.pop .grp{margin-bottom:14px}
+.pop .grp:last-child{margin-bottom:0}
+.pop label{display:block;font-size:13px;color:var(--ink2);margin:7px 0 3px}
+.pop small{display:block;color:var(--ink3);font-size:11.5px;line-height:1.4;margin-top:5px}
+input[type=range]{width:100%;accent-color:var(--accent)}
+
+/* panel */
+.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--r);
+  box-shadow:var(--shadow);padding:18px;margin-bottom:15px}
+.lbl{display:block;font-size:11.5px;font-weight:700;letter-spacing:.07em;
+  text-transform:uppercase;color:var(--ink3);margin-bottom:8px}
+textarea{width:100%;min-height:108px;resize:vertical;padding:14px;border:1px solid var(--line);
+  border-radius:13px;background:var(--sunk);color:var(--ink);font-family:inherit;
+  font-size:16px;line-height:1.5;transition:.16s}
+textarea:focus{outline:none;border-color:var(--accent);background:var(--card);
+  box-shadow:0 0 0 3px var(--accent-soft)}
+textarea::placeholder{color:var(--ink3)}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:11px}
+.chip{background:transparent;border:1px dashed var(--line2);color:var(--ink2);padding:5px 11px;
+  border-radius:999px;font-size:12.5px;cursor:pointer;font-family:inherit;transition:.15s}
+.chip:hover{border-style:solid;border-color:var(--accent);color:var(--accent);background:var(--sunk)}
+
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:15px}
+.seg{display:flex;background:var(--sunk);border:1px solid var(--line);border-radius:11px;padding:3px;gap:2px;align-items:center}
+.seg>span{font-size:12.5px;color:var(--ink3);padding:0 8px 0 6px}
+.seg button{border:0;background:transparent;color:var(--ink2);font-family:inherit;font-size:13px;
+  padding:6px 13px;border-radius:8px;cursor:pointer;transition:.14s;white-space:nowrap}
+.seg button[aria-pressed="true"]{background:var(--accent);color:#fff;font-weight:600}
+html[data-t="dark"] .seg button[aria-pressed="true"]{color:#1b1a21}
+.spacer{flex:1}
+.primary{background:var(--accent);color:#fff;border:0;border-radius:12px;padding:11px 24px;
+  font-family:inherit;font-size:15px;font-weight:600;cursor:pointer;transition:.16s;
+  box-shadow:0 3px 12px -4px rgba(155,44,63,.55);display:inline-flex;align-items:center;gap:8px}
+html[data-t="dark"] .primary{color:#1b1a21;box-shadow:none}
+.primary:hover:not(:disabled){filter:brightness(1.07);transform:translateY(-1px)}
+.primary:disabled{opacity:.55;cursor:progress;transform:none}
+kbd{font:inherit;font-size:11px;opacity:.7;border:1px solid currentColor;border-radius:4px;
+  padding:0 4px;margin-left:2px}
+
+/* meta */
+.meta{display:none;flex-wrap:wrap;gap:7px;margin-top:14px;padding-top:14px;border-top:1px dashed var(--line)}
+.meta.on{display:flex}
+.tag{font-size:12px;background:var(--sunk);border:1px solid var(--line);padding:4px 10px;
+  border-radius:8px;color:var(--ink2)}
+.tag b{color:var(--ink);font-weight:600}
+
+/* question / status */
+.note{display:none;gap:11px;align-items:flex-start;padding:13px 15px;border-radius:13px;
+  margin-bottom:15px;font-size:14px;line-height:1.5;border:1px solid}
+.note.on{display:flex}
+.note .ic{flex-shrink:0;margin-top:1px}
+.note b{display:block;margin-bottom:2px}
+#ask{background:var(--formal-bg);border-color:var(--formal);color:var(--ink)}
+#err{background:color-mix(in srgb,var(--err) 10%,var(--card));border-color:var(--err);color:var(--ink)}
+#err button,#ask button{margin-top:8px;background:var(--card);border:1px solid var(--line2);
+  color:var(--ink);padding:6px 13px;border-radius:9px;font-family:inherit;font-size:13px;cursor:pointer}
+#err button:hover,#ask button:hover{border-color:var(--accent);color:var(--accent)}
+
+/* cards */
+.cards{display:grid;gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);
+  box-shadow:var(--shadow);overflow:hidden;animation:rise .34s cubic-bezier(.22,.9,.3,1) both}
+.card:nth-child(2){animation-delay:.05s}.card:nth-child(3){animation-delay:.1s}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.ctop{display:flex;align-items:center;gap:9px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.ctitle{font-size:12.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase}
+.cnote{font-size:12px;color:var(--ink3)}
+.cbody{padding:16px}
+.msg{font-size:16.5px;line-height:1.6;white-space:pre-wrap;word-wrap:break-word;margin:0;min-height:1.6em}
+.cfoot{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:10px 16px 14px}
+.meter{font-size:12px;color:var(--ink3);margin-right:auto;font-variant-numeric:tabular-nums}
+.meter b{color:var(--ink2);font-weight:600}
+.mini{background:var(--sunk);border:1px solid var(--line);color:var(--ink2);padding:6px 11px;
+  border-radius:9px;font-size:12.5px;cursor:pointer;font-family:inherit;transition:.15s;white-space:nowrap}
+.mini:hover:not(:disabled){border-color:var(--line2);color:var(--ink)}
+.mini:disabled{opacity:.45;cursor:default}
+.mini.done{background:var(--neformal-bg);border-color:var(--neformal);color:var(--neformal)}
+#c-formal .ctop{background:var(--formal-bg)} #c-formal .dot{background:var(--formal)} #c-formal .ctitle{color:var(--formal)}
+#c-neformal .ctop{background:var(--neformal-bg)} #c-neformal .dot{background:var(--neformal)} #c-neformal .ctitle{color:var(--neformal)}
+#c-presern .ctop{background:var(--presern-bg)} #c-presern .dot{background:var(--presern)} #c-presern .ctitle{color:var(--presern)}
+#c-presern .msg{font-family:var(--serif);font-size:18.5px;line-height:1.75;font-style:italic}
+
+/* caret while streaming */
+.msg.live::after{content:"";display:inline-block;width:2px;height:1em;background:var(--accent);
+  vertical-align:-2px;margin-left:2px;animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+/* skeleton */
+.sk{height:1em;border-radius:5px;margin:.35em 0;
+  background:linear-gradient(90deg,var(--sunk) 25%,var(--line) 50%,var(--sunk) 75%);
+  background-size:200% 100%;animation:sh 1.3s infinite}
+@keyframes sh{from{background-position:200% 0}to{background-position:-200% 0}}
+.status{display:flex;align-items:center;gap:9px;color:var(--ink3);font-size:13.5px;margin:2px 0 14px}
+.spin{width:14px;height:14px;border:2px solid var(--line2);border-top-color:var(--accent);
+  border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* history */
+.hist{margin-top:26px;display:none}
+.hist.on{display:block}
+.hist h2{font-size:11.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--ink3);margin:0 0 10px;font-weight:700}
+.hi{background:var(--card);border:1px solid var(--line);border-radius:11px;padding:10px 13px;
+  margin-bottom:7px;font-size:13.5px;color:var(--ink2);cursor:pointer;display:flex;gap:10px;
+  align-items:center;transition:.15s}
+.hi:hover{border-color:var(--accent);color:var(--ink)}
+.hi span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hi small{margin-left:auto;color:var(--ink3);flex-shrink:0;font-size:11.5px}
+
+footer{margin-top:34px;text-align:center;color:var(--ink3);font-size:12.5px;line-height:1.7}
+.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,16px);background:var(--ink);
+  color:var(--paper);padding:10px 18px;border-radius:10px;font-size:13.5px;opacity:0;
+  pointer-events:none;transition:.22s;z-index:60}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+@media(max-width:580px){
+  .wrap{padding:20px 14px 60px}
+  .mini{padding:6px 9px;font-size:12px}
+  .meter{width:100%;margin-bottom:5px}
+  .pop{width:min(290px,calc(100vw - 40px))}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="brand">
+    <h1>Kratko sporočilo <em>v treh slogih</em></h1>
+    <p class="sub">Napiši osnutek ali samo opiši situacijo. Gemini sestavi formalno,
+      neformalno in prešernovsko različico istega sporočila.</p>
+  </div>
+  <div class="tools">
+    <button class="icon-btn" id="cog" title="Nastavitve" aria-expanded="false" aria-label="Nastavitve">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
+        <circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.03 1.56V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 8.9 19.3a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.56-1.03H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.7 8.9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.56V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1.03 1.56 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9v0c.2.6.76 1.02 1.4 1.03H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1z"/>
+      </svg>
+    </button>
+    <button class="icon-btn" id="theme" title="Svetlo / temno" aria-label="Svetlo ali temno">
+      <svg width="17" height="17" viewBox="0 0 20 20" aria-hidden="true">
+        <circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="1.7"/>
+        <path d="M10 2a8 8 0 0 1 0 16z" fill="currentColor"/>
+      </svg>
+    </button>
+
+    <div class="pop" id="pop">
+      <div class="grp">
+        <h3>Model</h3>
+        <div class="seg" style="width:100%" id="modelSeg">
+          <button data-m="gemini-3.5-flash" aria-pressed="true" style="flex:1">Kakovostno</button>
+          <button data-m="gemini-3.5-flash-lite" aria-pressed="false" style="flex:1">Hitro</button>
+        </div>
+        <small id="modelNote">gemini-3.5-flash — počasnejši (~6–12 s), a bistveno boljše rime in slovnica.</small>
+      </div>
+      <div class="grp">
+        <h3>Ustvarjalnost</h3>
+        <label for="temp"><span id="tempV">0,95</span> — nižje je bolj predvidljivo</label>
+        <input type="range" id="temp" min="0" max="2" step="0.05" value="0.95">
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="panel">
+  <label class="lbl" for="src">Iztočnica</label>
+  <textarea id="src" placeholder="Npr.: Šefu moram sporočiti, da bom jutri zamudil na sestanek ob 9h, ker imam pri zobozdravniku."></textarea>
+  <div class="chips" id="chips"></div>
+  <div class="row">
+    <div class="seg" id="gender">
+      <span>Pišem kot</span>
+      <button data-v="moški" aria-pressed="true">moški</button>
+      <button data-v="ženska" aria-pressed="false">ženska</button>
+    </div>
+    <div class="spacer"></div>
+    <button class="primary" id="go">Sestavi sporočilo <kbd>Ctrl ↵</kbd></button>
+  </div>
+  <div class="meta" id="meta"></div>
+</div>
+
+<div class="note" id="ask"></div>
+<div class="note" id="err"></div>
+<div class="status" id="status" style="display:none"><span class="spin"></span><span id="statusText"></span></div>
+
+<div class="cards" id="cards"></div>
+
+<div class="hist" id="hist"><h2>Zadnje iztočnice</h2><div id="histList"></div></div>
+
+<footer>
+  Poganja Google Gemini prek REST API. Iztočnica potuje na Googlove strežnike;
+  nič se ne shranjuje na tem računalniku.
+</footer>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+/* ═══════════════════════════════════════════════════════════════════════
+   KRATKO SPOROČILO — enodatotečni odjemalec za Google Gemini
+   Klic gre neposredno iz brskalnika na generativelanguage.googleapis.com.
+   Google za ta vir dovoljuje CORS tudi z izvorom "null", zato datoteka
+   deluje tudi, če jo preprosto odpreš z dvoklikom (file://).
+   ═══════════════════════════════════════════════════════════════════════ */
+
+const API_KEY = "AQ.Ab8RN6LYJLT-Zh1LqXqriFz5SK2V1HG7NzxQt8_7EmdOjBlBVg";
+const ENDPOINT = m => `https://generativelanguage.googleapis.com/v1beta/models/${m}`;
+
+let MODEL = "gemini-3.5-flash";
+let TEMP  = 0.95;
+let SPOL  = "moški";
+
+/* ───────────────────────── sistemski poziv ───────────────────────── */
+const SYSTEM = `Si mojster slovenskega jezika in slovenske pesniške tradicije. Iz uporabnikove iztočnice (osnutek, opis situacije ali namen) sestaviš TRI različice istega kratkega sporočila.
+
+NAJPREJ ugotovi bistvo: kdo je naslovnik, kakšen je namen (opravičilo, prošnja, vabilo, obvestilo, zahvala, čestitka, odpoved, potrditev) in katere podatke je nujno ohraniti (čas, kraj, ime). Vse tri različice morajo prenesti ISTO bistveno informacijo; razlikujejo se SAMO po slogu.
+
+1) FORMALNA
+- Vikanje, polni stavki, vljuden ton.
+- Brez okrajšav, brez emojijev, brez nizanja klicajev.
+- Primerna za nadrejene, uradne osebe, neznance.
+- Do približno 160 znakov.
+
+2) NEFORMALNA
+- Tikanje, sproščen ton, dovoljene okrajšave (lp, ok).
+- Največ EN emoji, in samo če se naravno ponudi.
+- Primerna za prijatelje, sodelavce, družino.
+- Do 160 znakov, če je le mogoče.
+
+3) PREŠERNOVA ŠTIRIVRSTIČNICA
+- Natanko štirje verzi.
+- Rima a-b-a-b (rimata se 1. in 3. ter 2. in 4. verz) ALI a-a-b-b (1. z 2. in 3. s 4.).
+- Rima mora biti PRAVA: zadnji poudarjeni zlog in vse za njim se morata ujemati (priti-biti DA, gori-deli NE, sestanek-hvaležen NE).
+- Preden odgovoriš, preveri končnice vseh štirih verzov; če se ne ujemajo, verz prepiši.
+- Verzi naj bodo podobno dolgi (9-12 zlogov).
+- Romantično, vzvišeno besedišče v duhu 19. stoletja (blagor, vzdihljaj, v dalji, srcé, vrli, milo).
+- Ohrani bistveno informacijo (kdaj, kje, kaj), tudi vpeto v pesniško podobo.
+- Ne sme zveneti kot parodija — naj bo prisrčno in spoštljivo.
+- Dovoljene so pesniške svoboščine: premet besednega reda, krajšave (srcé, ljubéč).
+
+Uporabnik ti pove svoj slovnični spol — deležnike in pridevnike o SEBI postavi v ta spol (zamudil/zamudila, hvaležen/hvaležna). Spola naslovnika ne ugibaj, razen če je iz iztočnice jasen.
+
+Če manjka nekaj res ključnega (npr. ura sestanka), v polje "vprasanje" zapiši ENO kratko vprašanje; sicer pusti prazno. Vseeno vedno sestavi vse tri različice z najboljšo domnevo.
+
+Piši izključno v slovenščini. Brez razlag in komentarjev.`;
+
+const SCHEMA = {
+  type:"OBJECT",
+  properties:{
+    namen:{type:"STRING"}, kdaj:{type:"STRING"}, naslovnik:{type:"STRING"},
+    vprasanje:{type:"STRING"}, rima:{type:"STRING", enum:["a-b-a-b","a-a-b-b"]},
+    formalno:{type:"STRING"}, neformalno:{type:"STRING"},
+    presernovo:{type:"ARRAY", items:{type:"STRING"}, minItems:4, maxItems:4}
+  },
+  required:["namen","formalno","neformalno","presernovo","rima"],
+  propertyOrdering:["namen","kdaj","naslovnik","vprasanje","formalno","neformalno","rima","presernovo"]
+};
+
+/* ───────────────────────── klic API (SSE) ───────────────────────── */
+async function askGemini(userText, {onPartial, signal} = {}){
+  const body = {
+    systemInstruction:{parts:[{text:SYSTEM}]},
+    contents:[{role:"user", parts:[{text:userText}]}],
+    generationConfig:{
+      temperature:TEMP, topP:0.95,
+      responseMimeType:"application/json", responseSchema:SCHEMA
+    }
+  };
+  const res = await fetch(ENDPOINT(MODEL) + ":streamGenerateContent?alt=sse", {
+    method:"POST", signal,
+    headers:{"x-goog-api-key":API_KEY, "Content-Type":"application/json"},
+    body:JSON.stringify(body)
+  });
+  if (!res.ok) throw await apiError(res);
+
+  const reader = res.body.getReader(), dec = new TextDecoder();
+  let sse = "", text = "";
+  for(;;){
+    const {value, done} = await reader.read();
+    if (done) break;
+    sse += dec.decode(value, {stream:true});
+    // Google dogodke loči s CRLF CRLF, ne z LF LF — zato /\r?\n\r?\n/.
+    const blocks = sse.split(/\r?\n\r?\n/); sse = blocks.pop();
+    for (const b of blocks){
+      const line = b.split(/\r?\n/).find(l => l.startsWith("data:"));
+      if (!line) continue;
+      const payload = line.slice(5).trim();
+      if (!payload || payload === "[DONE]") continue;
+      let j; try{ j = JSON.parse(payload); }catch{ continue; }
+      if (j.error) throw new ApiErr(j.error.message || "Napaka pri pretakanju.", j.error.code);
+      const parts = j.candidates?.[0]?.content?.parts || [];
+      for (const p of parts) if (typeof p.text === "string") text += p.text;
+      const fin = j.candidates?.[0]?.finishReason;
+      if (fin && fin !== "STOP" && fin !== "MAX_TOKENS")
+        throw new ApiErr(`Model je odgovor prekinil (${fin}). Poskusi drugačno besedilo.`, 0);
+      onPartial?.(sniff(text));
+    }
+  }
+  if (!text.trim()) throw new ApiErr("Model ni vrnil besedila.", 0);
+  try{ return JSON.parse(text); }
+  catch{
+    const s = sniff(text);
+    if (s.formalno && s.neformalno && s.presernovo?.length === 4) return s;
+    throw new ApiErr("Odgovora ni bilo mogoče razbrati.", 0);
+  }
+}
+
+class ApiErr extends Error{ constructor(msg, code){ super(msg); this.code = code; } }
+async function apiError(res){
+  let msg = "";
+  try{ msg = (await res.json())?.error?.message || ""; }catch{}
+  const M = {
+    400:"Zahteva je bila zavrnjena (400). Najverjetneje je težava s ključem ali z obliko zahteve.",
+    401:"Ključ ni veljaven (401).",
+    403:"Dostop zavrnjen (403). Ključ nima pravic za ta model.",
+    404:`Model "${MODEL}" ni na voljo (404). Izberi drugega v nastavitvah.`,
+    429:"Presegel si brezplačno kvoto (429). Počakaj minuto in poskusi znova.",
+    500:"Napaka na Googlovi strani (500). Poskusi znova.",
+    503:"Model je trenutno preobremenjen (503). Poskusi čez trenutek."
+  };
+  return new ApiErr((M[res.status] || `Napaka ${res.status}.`) + (msg ? ` — ${msg}` : ""), res.status);
+}
+
+/* Delni JSON: polja prikažemo, brž ko dotečejo, še preden je JSON sklenjen. */
+function unesc(s){
+  return s.replace(/\\u([0-9a-fA-F]{4})/g, (_,h)=>String.fromCharCode(parseInt(h,16)))
+          .replace(/\\n/g,"\n").replace(/\\t/g,"\t").replace(/\\r/g,"")
+          .replace(/\\"/g,'"').replace(/\\\\/g,"\\").replace(/\\\//g,"/");
+}
+function sniff(buf){
+  const out = {};
+  for (const k of ["namen","kdaj","naslovnik","vprasanje","formalno","neformalno","rima"]){
+    const m = buf.match(new RegExp(`"${k}"\\s*:\\s*"((?:\\\\.|[^"\\\\])*)`));
+    if (m) out[k] = unesc(m[1]);
+  }
+  const a = buf.match(/"presernovo"\s*:\s*\[([\s\S]*)/);
+  if (a){
+    const lines = [];
+    const re = /"((?:\\.|[^"\\])*)("|$)/g; let m;
+    while ((m = re.exec(a[1]))) { lines.push(unesc(m[1])); if (lines.length === 4) break; }
+    out.presernovo = lines;
+  }
+  return out;
+}
+
+/* ───────────────────────── štetje SMS ─────────────────────────
+   č/š/ž niso v naboru GSM-7, zato gre sporočilo v UCS-2: 70 znakov na SMS. */
+const GSM7 = "@£$¥èéùìòÇ\nØø\rÅåΔ_ΦΓΛΩΠΨΣΘΞÆæßÉ !\"#¤%&'()*+,-./0123456789:;<=>?¡ABCDEFGHIJKLMNOPQRSTUVWXYZÄÖÑÜ§¿abcdefghijklmnopqrstuvwxyzäöñüà^{}\\[~]|€";
+function smsInfo(t){
+  const ucs2 = [...t].some(c => !GSM7.includes(c));
+  const len = [...t].length, one = ucs2 ? 70 : 160, many = ucs2 ? 67 : 153;
+  return {len, ucs2, parts: len === 0 ? 0 : (len <= one ? 1 : Math.ceil(len/many))};
+}
+const sklon = n => n === 1 ? "SMS" : n === 2 ? "SMS-a" : n <= 4 ? "SMS-i" : "SMS-ov";
+
+/* ───────────────────────── UI ───────────────────────── */
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+const CARDS = [
+  {id:"formal",   key:"formalno",   title:"Formalno",        note:"vikanje, uraden ton"},
+  {id:"neformal", key:"neformalno", title:"Neformalno",      note:"tikanje, sproščeno"},
+  {id:"presern",  key:"presernovo", title:"Po prešernovsko", note:"štirivrstičnica z rimo"}
+];
+const PRIMERI = [
+  "Šefu moram sporočiti, da bom jutri zamudil na sestanek ob 9h, ker imam pri zobozdravniku.",
+  "Prijateljico povabim na kavo v soboto ob 17h.",
+  "Mami se zahvalim za pomoč pri selitvi.",
+  "Odpovedati moram večerjo v petek, ker sem zbolel.",
+  "Sodelavcu čestitam za napredovanje.",
+  "Profesorja prosim za podaljšanje roka za seminarsko nalogo."
+];
+const MISLI = ["Berem iztočnico…","Iščem bistvo sporočila…","Sestavljam formalno različico…",
+               "Sproščam ton…","Prešeren išče rimo…","Brusim verze…"];
+
+let history = [], busy = false, ctrl = null, lastPrompt = "";
+
+function toast(m){
+  const t = $("#toast"); t.textContent = m; t.classList.add("on");
+  clearTimeout(toast._t); toast._t = setTimeout(()=>t.classList.remove("on"), 1700);
+}
+function showErr(msg){
+  $("#err").innerHTML = `<span class="ic">⚠</span><div><b>Ni šlo</b>${esc(msg)}
+    <br><button id="retry">Poskusi znova</button></div>`;
+  $("#err").classList.add("on");
+  $("#retry").onclick = () => generate(lastPrompt);
+}
+const hideErr = () => $("#err").classList.remove("on");
+
+function skeleton(){
+  $("#cards").innerHTML = CARDS.map(c => `
+    <section class="card" id="c-${c.id}">
+      <div class="ctop"><span class="dot"></span><span class="ctitle">${c.title}</span>
+        <span class="cnote">${c.note}</span></div>
+      <div class="cbody"><p class="msg live" id="m-${c.id}"></p>
+        <div id="s-${c.id}"><div class="sk" style="width:92%"></div>
+          <div class="sk" style="width:78%"></div>${c.id==="presern"?'<div class="sk" style="width:85%"></div><div class="sk" style="width:70%"></div>':''}</div>
+      </div>
+      <div class="cfoot"><span class="meter" id="n-${c.id}"></span>
+        <button class="mini" data-act="refresh" data-id="${c.id}" disabled>↻ Druga različica</button>
+        <button class="mini" data-act="copy"  data-id="${c.id}" disabled>Kopiraj</button>
+        <button class="mini" data-act="wa"    data-id="${c.id}" disabled>WhatsApp</button>
+        <button class="mini" data-act="viber" data-id="${c.id}" disabled>Viber</button>
+        <button class="mini" data-act="sms"   data-id="${c.id}" disabled>SMS</button>
+        <button class="mini" data-act="mail"  data-id="${c.id}" disabled>E-pošta</button>
+      </div>
+    </section>`).join("");
+}
+
+function paint(d, live){
+  for (const c of CARDS){
+    const v = d[c.key];
+    const txt = c.key === "presernovo" ? (Array.isArray(v) ? v.join("\n") : "") : (v || "");
+    const el = $("#m-"+c.id); if (!el) continue;
+    el.textContent = txt;
+    el.classList.toggle("live", !!live && !!txt);
+    const sk = $("#s-"+c.id);
+    if (sk && txt) sk.remove();
+    if (txt){
+      const s = smsInfo(txt);
+      $("#n-"+c.id).innerHTML = `<b>${s.len}</b> znakov · ${s.parts} ${sklon(s.parts)}` +
+        (s.ucs2 ? ` <span title="Zaradi č/š/ž gre sporočilo v način UCS-2, kjer je meja 70 znakov na SMS.">(š/č/ž → 70/SMS)</span>` : "");
+    }
+    if (!live) document.querySelectorAll(`#c-${c.id} .mini`).forEach(b => b.disabled = !txt);
+  }
+  const tags = [];
+  if (d.namen)     tags.push(["Namen", d.namen]);
+  if (d.kdaj)      tags.push(["Kdaj", d.kdaj]);
+  if (d.naslovnik) tags.push(["Naslovnik", d.naslovnik]);
+  if (d.rima)      tags.push(["Rima", d.rima]);
+  $("#meta").innerHTML = tags.map(([k,v]) => `<span class="tag">${k}: <b>${esc(v)}</b></span>`).join("");
+  $("#meta").classList.toggle("on", tags.length > 0);
+}
+
+function askBanner(q){
+  const a = $("#ask");
+  if (!q){ a.classList.remove("on"); return; }
+  a.innerHTML = `<span class="ic">?</span><div><b>Da bo sporočilo natančnejše</b>${esc(q)}
+    <br><button id="askBtn">Dopolni iztočnico</button></div>`;
+  a.classList.add("on");
+  $("#askBtn").onclick = () => {
+    const s = $("#src");
+    s.value = s.value.trim() + " ";
+    s.focus(); s.setSelectionRange(s.value.length, s.value.length);
+    a.classList.remove("on");
+  };
+}
+
+async function generate(raw){
+  raw = (raw ?? $("#src").value).trim();
+  if (!raw){ toast("Najprej napiši iztočnico."); $("#src").focus(); return; }
+  if (busy){ ctrl?.abort(); }
+  busy = true; lastPrompt = raw;
+  hideErr(); askBanner(null);
+  $("#go").disabled = true;
+  $("#status").style.display = "flex";
+  skeleton();
+
+  let i = 0;
+  $("#statusText").textContent = MISLI[0];
+  const tick = setInterval(() => { $("#statusText").textContent = MISLI[++i % MISLI.length]; }, 2200);
+
+  ctrl = new AbortController();
+  try{
+    const data = await askGemini(`${raw}\n\nPišem kot ${SPOL}.`, {
+      signal: ctrl.signal,
+      onPartial: p => paint(p, true)
+    });
+    paint(data, false);
+    askBanner(data.vprasanje && data.vprasanje.trim() ? data.vprasanje.trim() : null);
+    pushHistory(raw);
+  }catch(e){
+    if (e.name === "AbortError") return;
+    $("#cards").innerHTML = "";
+    $("#meta").classList.remove("on");
+    showErr(e instanceof ApiErr ? e.message
+      : "Do Gemini API ni bilo mogoče priti. Preveri internetno povezavo.");
+  }finally{
+    clearInterval(tick);
+    $("#status").style.display = "none";
+    $("#go").disabled = false;
+    busy = false;
+  }
+}
+
+/* Ena sama kartica na novo — kratek, poceni klic samo za ta slog. */
+async function regenOne(id){
+  const c = CARDS.find(x => x.id === id);
+  const cur = $("#m-"+id).textContent;
+  const btn = document.querySelector(`#c-${id} [data-act="refresh"]`);
+  const opis = {
+    formalno:"FORMALNO različico (vikanje, uraden ton, brez emojijev, do ~160 znakov)",
+    neformalno:"NEFORMALNO različico (tikanje, sproščeno, največ en emoji, do ~160 znakov)",
+    presernovo:"PREŠERNOVO štirivrstičnico (štirje verzi, prava rima a-b-a-b ali a-a-b-b)"
+  }[c.key];
+  btn.disabled = true; btn.textContent = "↻ …";
+  const el = $("#m-"+id); el.classList.add("live");
+  try{
+    const body = {
+      systemInstruction:{parts:[{text:SYSTEM}]},
+      contents:[{role:"user", parts:[{text:
+        `${lastPrompt}\n\nPišem kot ${SPOL}.\n\nSestavi SAMO ${opis}. Naj bo vsebinsko enakovredna, a po ubeseditvi izrazito drugačna od te:\n"""${cur}"""`}]}],
+      generationConfig:{
+        temperature: Math.min(2, TEMP + 0.25), topP:0.97,
+        responseMimeType:"application/json",
+        responseSchema: c.key === "presernovo"
+          ? {type:"OBJECT", properties:{presernovo:{type:"ARRAY",items:{type:"STRING"},minItems:4,maxItems:4}}, required:["presernovo"]}
+          : {type:"OBJECT", properties:{[c.key]:{type:"STRING"}}, required:[c.key]}
+      }
+    };
+    const res = await fetch(ENDPOINT(MODEL) + ":generateContent", {
+      method:"POST", headers:{"x-goog-api-key":API_KEY,"Content-Type":"application/json"},
+      body:JSON.stringify(body)
+    });
+    if (!res.ok) throw await apiError(res);
+    const j = await res.json();
+    const o = JSON.parse(j.candidates[0].content.parts[0].text);
+    paint({[c.key]: o[c.key]}, false);
+  }catch(e){
+    toast(e instanceof ApiErr ? e.message.slice(0,90) : "Ni uspelo. Poskusi znova.");
+  }finally{
+    el.classList.remove("live");
+    btn.disabled = false; btn.textContent = "↻ Druga različica";
+  }
+}
+
+function pushHistory(raw){
+  const d = new Date();
+  history = [{raw, t:`${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`},
+             ...history.filter(h => h.raw !== raw)].slice(0,6);
+  $("#histList").innerHTML = history.map((h,i) =>
+    `<div class="hi" data-i="${i}"><span>${esc(h.raw)}</span><small>${h.t}</small></div>`).join("");
+  $("#hist").classList.toggle("on", history.length > 1);
+}
+
+/* ── dogodki ── */
+$("#cards").addEventListener("click", e => {
+  const b = e.target.closest("button[data-act]"); if (!b || b.disabled) return;
+  const id = b.dataset.id, txt = $("#m-"+id).textContent;
+  switch (b.dataset.act){
+    case "refresh": regenOne(id); break;
+    case "copy":
+      copy(txt).then(() => {
+        b.textContent = "Kopirano ✓"; b.classList.add("done");
+        setTimeout(() => { b.textContent = "Kopiraj"; b.classList.remove("done"); }, 1400);
+      });
+      break;
+    case "wa":    go("https://wa.me/?text=" + encodeURIComponent(txt)); break;
+    case "viber": go("viber://forward?text=" + encodeURIComponent(txt)); break;
+    case "sms":   go("sms:?body=" + encodeURIComponent(txt)); break;
+    case "mail":  go("mailto:?body=" + encodeURIComponent(txt)); break;
+  }
+});
+const go = u => window.open(u, "_blank", "noopener");
+function copy(t){
+  if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(t);
+  return new Promise(r => {                       // file:// nima varnega konteksta
+    const ta = document.createElement("textarea");
+    ta.value = t; ta.style.cssText = "position:fixed;opacity:0";
+    document.body.appendChild(ta); ta.select();
+    try{ document.execCommand("copy"); }catch{}
+    document.body.removeChild(ta); r();
+  });
+}
+
+$("#chips").innerHTML = PRIMERI.map((p,i) =>
+  `<button class="chip" data-i="${i}">${esc(p.length > 44 ? p.slice(0,42)+"…" : p)}</button>`).join("");
+$("#chips").addEventListener("click", e => {
+  const c = e.target.closest(".chip"); if (!c) return;
+  $("#src").value = PRIMERI[+c.dataset.i]; generate();
+});
+$("#histList").addEventListener("click", e => {
+  const h = e.target.closest(".hi"); if (!h) return;
+  $("#src").value = history[+h.dataset.i].raw; generate();
+});
+$("#gender").addEventListener("click", e => {
+  const b = e.target.closest("button[data-v]"); if (!b) return;
+  SPOL = b.dataset.v;
+  e.currentTarget.querySelectorAll("button[data-v]").forEach(x =>
+    x.setAttribute("aria-pressed", String(x === b)));
+});
+$("#modelSeg").addEventListener("click", e => {
+  const b = e.target.closest("button[data-m]"); if (!b) return;
+  MODEL = b.dataset.m;
+  e.currentTarget.querySelectorAll("button[data-m]").forEach(x =>
+    x.setAttribute("aria-pressed", String(x === b)));
+  $("#modelNote").textContent = MODEL.endsWith("lite")
+    ? "gemini-3.5-flash-lite — odgovori v ~1,5 s, a rime in slovnica so opazno šibkejše."
+    : "gemini-3.5-flash — počasnejši (~6–12 s), a bistveno boljše rime in slovnica.";
+});
+$("#temp").addEventListener("input", e => {
+  TEMP = +e.target.value;
+  $("#tempV").textContent = TEMP.toFixed(2).replace(".", ",");
+});
+$("#go").addEventListener("click", () => generate());
+$("#src").addEventListener("keydown", e => {
+  if ((e.metaKey || e.ctrlKey) && e.key === "Enter") generate();
+});
+$("#cog").addEventListener("click", e => {
+  e.stopPropagation();
+  const on = $("#pop").classList.toggle("on");
+  $("#cog").setAttribute("aria-expanded", String(on));
+});
+document.addEventListener("click", e => {
+  if (!e.target.closest("#pop") && !e.target.closest("#cog")){
+    $("#pop").classList.remove("on"); $("#cog").setAttribute("aria-expanded","false");
+  }
+});
+$("#theme").addEventListener("click", () => {
+  const h = document.documentElement;
+  h.dataset.t = h.dataset.t === "dark" ? "light" : "dark";
+});
+if (window.matchMedia?.("(prefers-color-scheme: dark)").matches)
+  document.documentElement.dataset.t = "dark";
+</script>
+</body>
+</html>
