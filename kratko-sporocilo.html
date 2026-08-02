@@ -115,6 +115,15 @@ kbd{font:inherit;font-size:11px;opacity:.7;border:1px solid currentColor;border-
 .note .ic{flex-shrink:0;margin-top:1px}
 .note b{display:block;margin-bottom:2px}
 #ask{background:var(--formal-bg);border-color:var(--formal);color:var(--ink)}
+#key{background:var(--presern-bg);border-color:var(--presern);color:var(--ink);flex-direction:column}
+#key .krow{display:flex;gap:8px;margin-top:9px;flex-wrap:wrap}
+#key input{flex:1;min-width:210px;padding:8px 11px;border:1px solid var(--line2);border-radius:9px;
+  background:var(--card);color:var(--ink);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px}
+#key input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+#key a{color:var(--accent)}
+#key .kbtn{background:var(--accent);color:#fff;border:0;padding:8px 16px;border-radius:9px;
+  font-family:inherit;font-size:13.5px;font-weight:600;cursor:pointer}
+html[data-t="dark"] #key .kbtn{color:#1b1a21}
 #err{background:color-mix(in srgb,var(--err) 10%,var(--card));border-color:var(--err);color:var(--ink)}
 #err button,#ask button{margin-top:8px;background:var(--card);border:1px solid var(--line2);
   color:var(--ink);padding:6px 13px;border-radius:9px;font-family:inherit;font-size:13px;cursor:pointer}
@@ -215,6 +224,12 @@ footer{margin-top:34px;text-align:center;color:var(--ink3);font-size:12.5px;line
         <small id="modelNote">gemini-3.5-flash — počasnejši (~6–12 s), a bistveno boljše rime in slovnica.</small>
       </div>
       <div class="grp">
+        <h3>API ključ</h3>
+        <label id="keyState">—</label>
+        <button class="mini" id="keyChange" style="width:100%;margin-top:4px">Vpiši drug ključ</button>
+        <small>Ključ živi samo v tem zavihku. Ob zaprtju ga ni več.</small>
+      </div>
+      <div class="grp">
         <h3>Ustvarjalnost</h3>
         <label for="temp"><span id="tempV">0,95</span> — nižje je bolj predvidljivo</label>
         <input type="range" id="temp" min="0" max="2" step="0.05" value="0.95">
@@ -239,6 +254,7 @@ footer{margin-top:34px;text-align:center;color:var(--ink3);font-size:12.5px;line
   <div class="meta" id="meta"></div>
 </div>
 
+<div class="note" id="key"></div>
 <div class="note" id="ask"></div>
 <div class="note" id="err"></div>
 <div class="status" id="status" style="display:none"><span class="spin"></span><span id="statusText"></span></div>
@@ -248,8 +264,8 @@ footer{margin-top:34px;text-align:center;color:var(--ink3);font-size:12.5px;line
 <div class="hist" id="hist"><h2>Zadnje iztočnice</h2><div id="histList"></div></div>
 
 <footer>
-  Poganja Google Gemini prek REST API. Iztočnica potuje na Googlove strežnike;
-  nič se ne shranjuje na tem računalniku.
+  Poganja Google Gemini prek REST API. Iztočnica in ključ potujeta samo na Googlove strežnike;
+  ta stran ničesar ne shrani in nima lastnega zaledja.
 </footer>
 </div>
 <div class="toast" id="toast"></div>
@@ -263,7 +279,13 @@ footer{margin-top:34px;text-align:center;color:var(--ink3);font-size:12.5px;line
    deluje tudi, če jo preprosto odpreš z dvoklikom (file://).
    ═══════════════════════════════════════════════════════════════════════ */
 
-const API_KEY = "AQ.Ab8RN6LYJLT-Zh1LqXqriFz5SK2V1HG7NzxQt8_7EmdOjBlBVg";
+/* Ključ lahko vpišeš sem — a POZOR: če datoteka leži v javnem repozitoriju,
+   ga GitHub in Google zaznata in Google ključ samodejno prekliče. Za javno objavo
+   pusti prazno: stran takrat vpraša obiskovalca za njegov ključ in ga hrani samo
+   v pomnilniku zavihka (ob zaprtju izgine, nikamor se ne shrani). */
+const EMBEDDED_KEY = "";
+let API_KEY = EMBEDDED_KEY;
+
 const ENDPOINT = m => `https://generativelanguage.googleapis.com/v1beta/models/${m}`;
 
 let MODEL = "gemini-3.5-flash";
@@ -447,6 +469,35 @@ function showErr(msg){
 }
 const hideErr = () => $("#err").classList.remove("on");
 
+/* Ključ se hrani samo v spremenljivki — ob zaprtju zavihka izgine. */
+function keyPanel(reason){
+  const k = $("#key");
+  k.innerHTML = `<div><b>Potreben je Gemini API ključ</b>
+    ${reason ? esc(reason) + "<br>" : ""}
+    Ustvari brezplačen ključ na <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>
+    in ga prilepi sem. Ostane samo v tem zavihku — nikamor se ne shrani in ne pošlje nikomur razen Googlu.
+    <div class="krow">
+      <input type="password" id="keyIn" placeholder="AIza… ali AQ.…" autocomplete="off" spellcheck="false">
+      <button class="kbtn" id="keySave">Shrani za to sejo</button>
+    </div></div>`;
+  k.classList.add("on");
+  const inp = $("#keyIn");
+  inp.focus();
+  const save = () => {
+    const v = inp.value.trim();
+    if (!v){ inp.focus(); return; }
+    API_KEY = v;
+    k.classList.remove("on");
+    toast("Ključ shranjen za to sejo.");
+    // Ob prvem zagonu je lastPrompt še prazen — takrat vzemi, kar je v polju,
+    // da uporabniku ni treba še enkrat pritisniti gumba.
+    const src = lastPrompt || $("#src").value.trim();
+    if (src) generate(src);
+  };
+  $("#keySave").onclick = save;
+  inp.addEventListener("keydown", e => { if (e.key === "Enter") save(); });
+}
+
 function skeleton(){
   $("#cards").innerHTML = CARDS.map(c => `
     <section class="card" id="c-${c.id}">
@@ -510,8 +561,10 @@ async function generate(raw){
   raw = (raw ?? $("#src").value).trim();
   if (!raw){ toast("Najprej napiši iztočnico."); $("#src").focus(); return; }
   if (busy){ ctrl?.abort(); }
-  busy = true; lastPrompt = raw;
-  hideErr(); askBanner(null);
+  lastPrompt = raw;
+  if (!API_KEY){ keyPanel(); return; }
+  busy = true;
+  hideErr(); askBanner(null); $("#key").classList.remove("on");
   $("#go").disabled = true;
   $("#status").style.display = "flex";
   skeleton();
@@ -533,8 +586,13 @@ async function generate(raw){
     if (e.name === "AbortError") return;
     $("#cards").innerHTML = "";
     $("#meta").classList.remove("on");
-    showErr(e instanceof ApiErr ? e.message
-      : "Do Gemini API ni bilo mogoče priti. Preveri internetno povezavo.");
+    if (e instanceof ApiErr && (e.code === 401 || e.code === 403 || e.code === 400)){
+      API_KEY = "";                       // ključ je zavrnjen — vprašaj za novega
+      keyPanel("Prejšnji ključ je bil zavrnjen (" + e.code + ").");
+    } else {
+      showErr(e instanceof ApiErr ? e.message
+        : "Do Gemini API ni bilo mogoče priti. Preveri internetno povezavo.");
+    }
   }finally{
     clearInterval(tick);
     $("#status").style.display = "none";
@@ -660,6 +718,13 @@ $("#cog").addEventListener("click", e => {
   e.stopPropagation();
   const on = $("#pop").classList.toggle("on");
   $("#cog").setAttribute("aria-expanded", String(on));
+  if (on) $("#keyState").textContent = API_KEY
+    ? "Vpisan: " + API_KEY.slice(0,6) + "…" + API_KEY.slice(-4)
+    : "Ni vpisan";
+});
+$("#keyChange").addEventListener("click", () => {
+  $("#pop").classList.remove("on"); $("#cog").setAttribute("aria-expanded","false");
+  API_KEY = ""; keyPanel();
 });
 document.addEventListener("click", e => {
   if (!e.target.closest("#pop") && !e.target.closest("#cog")){
@@ -672,6 +737,7 @@ $("#theme").addEventListener("click", () => {
 });
 if (window.matchMedia?.("(prefers-color-scheme: dark)").matches)
   document.documentElement.dataset.t = "dark";
+if (!API_KEY) keyPanel();
 </script>
 </body>
 </html>
