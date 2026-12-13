@@ -97,9 +97,70 @@
   main { max-width: 100%; width: 100%; margin: 0 auto; padding: 18px 24px 54px; }
   .tab-panel { display: none; }
   .tab-panel.active { display: block; }
-  .atlas-layered-split { display: grid; grid-template-columns: minmax(0, 1fr) 415px; gap: 16px; align-items: start; }
-  .atlas-right-panel { position: sticky; top: 122px; max-height: calc(100vh - 138px); overflow-y: auto; }
+  .atlas-layered-split { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(380px, 0.78fr); gap: 16px; align-items: start; }
+  .atlas-right-panel { position: static; max-height: none; overflow: visible; width: 100%; }
   @media (max-width: 1120px) { .atlas-layered-split { grid-template-columns: 1fr; } .atlas-right-panel { position: static; max-height: none; } }
+
+  /* ===== TOP-BAR THEME SELECTOR & ONTOLOGY DOWNLOAD DROPDOWN ===== */
+  .theme-select {
+    background: #1a2d5c; color: #ffffff; border: 1px solid rgba(199, 210, 254, 0.65);
+    border-radius: 8px; padding: 6px 10px; font-size: 0.78rem; font-weight: 700;
+    width: auto; cursor: pointer; transition: border-color 0.14s, background 0.14s;
+  }
+  .theme-select:hover { background: #223972; border-color: #a5b4fc; }
+  .theme-select option { background-color: #ffffff; color: #0f172a; font-weight: 600; }
+
+  .ont-dl-wrap { position: relative; display: inline-flex; }
+  .ont-dl-btn {
+    display: inline-flex; align-items: center; gap: 6px; padding: 6px 13px; border-radius: 8px;
+    background: linear-gradient(135deg, #4f46e5 0%, #2563eb 100%); color: #ffffff;
+    border: 1px solid rgba(199, 210, 254, 0.65); font-weight: 750; font-size: 0.81rem;
+    cursor: pointer; box-shadow: 0 2px 6px rgba(15, 27, 61, 0.25); transition: filter 0.14s;
+  }
+  .ont-dl-btn:hover { filter: brightness(1.1); }
+  .ont-dl-menu {
+    position: absolute; top: calc(100% + 8px); right: 0; z-index: 260;
+    width: 315px; display: none; flex-direction: column; gap: 4px;
+    background: #ffffff; color: #0f172a; border: 1.5px solid #c7d2fe;
+    border-radius: 11px; padding: 10px; box-shadow: 0 18px 42px rgba(15, 27, 61, 0.28);
+  }
+  .ont-dl-menu.open { display: flex; }
+  .ont-dl-menu-hdr { font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.45px; color: #4338ca; padding: 2px 6px 6px; border-bottom: 1px solid #e2e8f0; margin-bottom: 4px; }
+  .ont-dl-item {
+    display: flex; flex-direction: column; align-items: flex-start; gap: 2px; width: 100%;
+    text-align: left; padding: 8px 10px; border-radius: 8px; border: 1px solid transparent;
+    background: #f8faff; color: #0f172a; cursor: pointer; transition: all 0.12s;
+  }
+  .ont-dl-item:hover { background: #eef2ff; border-color: #818cf8; }
+  .ont-dl-item strong { font-size: 0.82rem; color: #0f1b3d; }
+  .ont-dl-item span { font-size: 0.72rem; color: #475569; line-height: 1.3; }
+
+  /* ===== CONTEXTUAL CROSS-TAB BACK NAVIGATION BAR ===== */
+  .nav-back-bar {
+    display: none; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    background: linear-gradient(90deg, #eef2ff 0%, #f0fdfa 100%);
+    border: 1.5px solid #a5b4fc; border-radius: 10px; padding: 8px 14px; margin-bottom: 14px;
+    box-shadow: 0 2px 8px rgba(79, 70, 229, 0.08);
+  }
+  .nav-back-bar.visible { display: flex; }
+  .nav-back-btn {
+    display: inline-flex; align-items: center; gap: 7px; padding: 6px 14px; border-radius: 8px;
+    background: var(--aie-navy); color: #ffffff; border: 1px solid var(--aie-navy);
+    font-weight: 750; font-size: 0.82rem; cursor: pointer; transition: all 0.14s;
+  }
+  .nav-back-btn:hover { background: var(--aie-accent); border-color: var(--aie-accent); }
+  .nav-back-meta { font-size: 0.78rem; color: var(--muted); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+  /* ===== STATE VARIABLE DATA SOURCES & EXAMPLES CARD ===== */
+  .sv-source-card {
+    border: 1px solid #99f6e4; background: linear-gradient(180deg, #f0fdfa 0%, #ecfdf5 100%);
+    border-radius: 9px; padding: 12px 14px; margin: 9px 0 11px; font-size: 0.83rem; line-height: 1.5; color: #134e4a;
+  }
+  .sv-source-head { font-weight: 800; color: #0f766e; font-size: 0.86rem; margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .sv-source-box { background: #ffffff; border: 1px solid #ccebe6; border-left: 3.5px solid #0d7377; border-radius: 0 7px 7px 0; padding: 8px 11px; margin-bottom: 7px; color: #1e293b; }
+  .sv-source-box.example { border-left-color: #047857; margin-bottom: 0; }
+  .sv-source-title { font-size: 0.73rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.45px; color: #0f766e; margin-bottom: 4px; }
+  .sv-source-box.example .sv-source-title { color: #065f46; }
 
   /* ===== BUSY SIMULATION PROGRESS OVERLAY ===== */
   .busy-overlay {
@@ -228,12 +289,18 @@
   .chk-row { display: flex; align-items: flex-start; gap: 7px; font-size: 0.8rem; padding: 5px 7px; border-radius: 5px; background: #fff; border: 1px solid #eaf0f7; }
   .chk-row input[type="number"] { width: 52px; padding: 2px 4px; font-size: 0.78rem; margin-left: auto; }
 
-  /* ===== ATLAS LENS NAVIGATION (ONE FULL-WIDTH BOX EXPANDING HORIZONTALLY, ALL 16 VISIBLE) ===== */
-  .atlas-lens-nav { display: flex; flex-wrap: wrap; gap: 6px; width: 100%; margin-bottom: 0; }
+  /* ===== ATLAS LENS NAVIGATION (UNIFORM EQUAL-SHAPE BUTTON GRID, 8x2 ON DESKTOP) ===== */
+  .atlas-lens-nav {
+    display: grid; grid-template-columns: repeat(8, minmax(0, 1fr));
+    gap: 7px; width: 100%; margin-bottom: 0;
+  }
+  @media (max-width: 1360px) { .atlas-lens-nav { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  @media (max-width: 720px) { .atlas-lens-nav { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   .atlas-lens-nav button {
-    padding: 6px 11px; border-radius: 7px; border: 1.5px solid #cbd5e6; background: #fff;
-    color: var(--aie-navy); font-weight: 650; font-size: 0.77rem; cursor: pointer; transition: all 0.14s;
-    white-space: nowrap; flex: 1 1 auto; text-align: center;
+    display: flex; align-items: center; justify-content: center; text-align: center;
+    min-height: 40px; padding: 7px 8px; border-radius: 8px; border: 1.5px solid #cbd5e6; background: #fff;
+    color: var(--aie-navy); font-weight: 650; font-size: 0.75rem; line-height: 1.24; cursor: pointer;
+    transition: all 0.14s; white-space: normal; word-break: break-word; width: 100%;
   }
   .atlas-lens-nav button:hover { background: #eff3ff; border-color: var(--aie-accent); }
   .atlas-lens-nav button.active { background: var(--aie-navy); color: #fff; border-color: var(--aie-navy); box-shadow: 0 2px 8px rgba(15,27,61,0.2); }
@@ -413,6 +480,7 @@
   /* ===== v6.3 WCAG 2.2 AA ACCESSIBILITY, REDESIGNED HIGH-CONTRAST DARK MODE, OKABE-ITO & PRINT ===== */
   :focus-visible { outline: 3px solid #f59e0b !important; outline-offset: 2px; }
   [data-theme="dark"] {
+    color-scheme: dark;
     --bg: #0a101f; --card: #131c31; --surface: #18233c; --border: #2c3d60;
     --text: #f1f5f9; --muted: #a6b7d4; --code-bg: #0c1426;
     --aie-navy: #f8fafc; --aie-blue: #60a5fa; --aie-accent: #6366f1;
@@ -479,9 +547,31 @@
     color: #a6b7d4 !important;
   }
   [data-theme="dark"] input, [data-theme="dark"] select, [data-theme="dark"] textarea {
-    background: #0c1426 !important; color: #f8fafc !important; border-color: #3a4f78 !important;
+    background: #0c1426 !important; color: #f8fafc !important; border-color: #3a4f78 !important; color-scheme: dark;
   }
-  [data-theme="dark"] select option { background: #0f172a; color: #f8fafc; }
+  [data-theme="dark"] select option, [data-theme="dark"] #aieThemeSelect option {
+    background-color: #0f1b3d !important; color: #f8fafc !important;
+  }
+  [data-theme="dark"] .theme-select {
+    background: #0f1b3d !important; color: #f8fafc !important; border-color: #60a5fa !important;
+  }
+  [data-theme="dark"] .ont-dl-menu {
+    background: #131d35 !important; border-color: #3b5284 !important; color: #f1f5f9 !important;
+  }
+  [data-theme="dark"] .ont-dl-menu-hdr { color: #a5b4fc !important; border-bottom-color: #293b63 !important; }
+  [data-theme="dark"] .ont-dl-item { background: #1a2746 !important; color: #f1f5f9 !important; border-color: #2c3f6b !important; }
+  [data-theme="dark"] .ont-dl-item:hover { background: #24355e !important; border-color: #818cf8 !important; }
+  [data-theme="dark"] .ont-dl-item strong { color: #ffffff !important; }
+  [data-theme="dark"] .ont-dl-item span { color: #cbd5e1 !important; }
+  [data-theme="dark"] .nav-back-bar {
+    background: linear-gradient(90deg, #162344 0%, #0b2d34 100%) !important; border-color: #4f46e5 !important; color: #f1f5f9 !important;
+  }
+  [data-theme="dark"] .nav-back-btn { background: #4f46e5 !important; border-color: #818cf8 !important; color: #ffffff !important; }
+  [data-theme="dark"] .sv-source-card { background: #07292e !important; border-color: #14b8a6 !important; color: #ccfbf1 !important; }
+  [data-theme="dark"] .sv-source-head { color: #5eead4 !important; }
+  [data-theme="dark"] .sv-source-box { background: #0d1a2e !important; border-color: #1e4b52 !important; color: #e2e8f0 !important; }
+  [data-theme="dark"] .sv-source-title { color: #5eead4 !important; }
+  [data-theme="dark"] .sv-source-box.example .sv-source-title { color: #6ee7b7 !important; }
   [data-theme="dark"] table th { background: #1c2946 !important; color: #f8fafc !important; border-color: #2c3d60 !important; }
   [data-theme="dark"] table td { border-color: #233252 !important; color: #e2e8f0 !important; }
   [data-theme="dark"] .callout { background: #142244 !important; color: #e0e7ff !important; border-left-color: #60a5fa !important; }
@@ -592,11 +682,40 @@
       <button type="button" onclick="window.LLMSimUI.changeFont(5)" title="Increase font size">A+</button>
     </div>
 
-    <select id="aieThemeSelect" aria-label="Display Theme and Accessibility Palette" onchange="window.UXAnalyticsUI.setTheme(this.value)" style="background:rgba(255,255,255,0.14); color:#ffffff; border:1px solid rgba(255,255,255,0.35); border-radius:7px; padding:5px 8px; font-size:0.76rem; font-weight:700; width:auto; cursor:pointer;" title="Switch between Standard, Dark Mode, Colorblind-Safe Okabe-Ito, or WCAG High Contrast">
-      <option value="standard" style="color:#0f172a;">Theme: Standard</option>
-      <option value="dark" style="color:#0f172a;">Theme: Dark Mode</option>
-      <option value="okabe-ito" style="color:#0f172a;">Theme: Colorblind (Okabe-Ito)</option>
-      <option value="high-contrast" style="color:#0f172a;">Theme: High Contrast</option>
+    <div class="ont-dl-wrap" id="ontDownloadWrap">
+      <button type="button" id="btnDownloadOntology" class="ont-dl-btn" aria-haspopup="true" aria-expanded="false" onclick="window.AIEOntologyDownloadUI.toggleMenu(event)">
+        &#11015; Download Ontology &#9662;
+      </button>
+      <div id="ontologyDownloadMenu" class="ont-dl-menu" role="menu" aria-label="Download full ontology in standard formats">
+        <div class="ont-dl-menu-hdr">Export Full Ontology (All Elements &amp; Fields)</div>
+        <button type="button" class="ont-dl-item" role="menuitem" onclick="window.AIEOntologyDownloadUI.downloadJSON()">
+          <strong>Complete JSON (.json)</strong>
+          <span>Full structured ontology with all 600+ entities, equations, 105 rules, uncertainty profiles, countries, references &amp; 5,029 relations</span>
+        </button>
+        <button type="button" class="ont-dl-item" role="menuitem" onclick="window.AIEOntologyDownloadUI.downloadJSONLD()">
+          <strong>W3C JSON-LD Semantic Graph (.jsonld)</strong>
+          <span>Linked Data standard preserving full @context, IRIs, BFO/OWL 2 types &amp; all semantic fields</span>
+        </button>
+        <button type="button" class="ont-dl-item" role="menuitem" onclick="window.AIEOntologyDownloadUI.downloadTurtle()">
+          <strong>OWL 2 Turtle (.ttl)</strong>
+          <span>W3C RDF Turtle syntax with all classes, properties, named individuals, annotations &amp; typed relations</span>
+        </button>
+        <button type="button" class="ont-dl-item" role="menuitem" onclick="window.AIEOntologyDownloadUI.downloadOWLXML()">
+          <strong>OWL 2 RDF/XML (.owl)</strong>
+          <span>Standard Prot&eacute;g&eacute; / GraphDB ontology file with full class hierarchy, axioms, formulas &amp; relations</span>
+        </button>
+        <button type="button" class="ont-dl-item" role="menuitem" onclick="window.AIEOntologyDownloadUI.downloadCSV()">
+          <strong>Full Entity Catalog Spreadsheet (.csv)</strong>
+          <span>UTF-8 table of every entity with category, pillar, unit, baseline, data sources, equations &amp; references</span>
+        </button>
+      </div>
+    </div>
+
+    <select id="aieThemeSelect" class="theme-select" aria-label="Display Theme and Accessibility Palette" onchange="window.UXAnalyticsUI.setTheme(this.value)">
+      <option value="standard">Theme: Standard</option>
+      <option value="dark">Theme: Dark Mode</option>
+      <option value="okabe-ito">Theme: Colorblind (Okabe-Ito)</option>
+      <option value="high-contrast">Theme: High Contrast</option>
     </select>
 
     <button type="button" id="btnSharePermalink" class="settings-btn" style="background:rgba(16,185,129,0.22); border-color:rgba(110,231,183,0.55);" onclick="window.AIEPermalinkUI.copyShareLink()" title="Copy a shareable permalink URL encoding your active tab, Atlas lens, concept, country, preset &amp; theme">
@@ -626,6 +745,13 @@
 
 <main>
   <div id="aieAriaLive" aria-live="polite" style="position:absolute; left:-9999px; width:1px; height:1px; overflow:hidden;"></div>
+  <div id="navBackBar" class="nav-back-bar" role="navigation" aria-label="Return to previous tab">
+    <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+      <button type="button" id="btnNavBack" class="nav-back-btn" onclick="window.AIENavHistory && window.AIENavHistory.back()">&larr; Back</button>
+      <span id="navBackTrail" class="nav-back-meta"></span>
+    </div>
+    <button type="button" class="btn secondary" style="padding:3px 9px; font-size:0.74rem;" onclick="window.AIENavHistory && window.AIENavHistory.clear()" title="Dismiss return banner">&times; Dismiss</button>
+  </div>
   <!-- ======================================================================= -->
   <!-- TAB 6: AI ETHICS SIMULATOR (LLM + DYNAMIC WORLD MODEL + PDF EXPORT)     -->
   <!-- ======================================================================= -->
@@ -1065,7 +1191,7 @@
       <div class="grid grid-2" style="align-items:start;">
         <div class="card">
           <h3 style="margin-top:0;">360° Analytic AI Ethics Constellation</h3>
-          <p style="font-size:0.82rem; color:var(--muted); margin-top:0;"><strong>How to Read:</strong> Hover any ring, slice, or dot for a 40%-transparent plain-English explanation. Click the center core, any inner ethical pillar/sector slice, or any outer variable dot to inspect its full class profile, indicators, treaties, and actions on the right.</p>
+          <p style="font-size:0.82rem; color:var(--muted); margin-top:0;"><strong>How to Read:</strong> Hover any ring, slice, or dot for a 40%-transparent explanation. Click the center core, any inner ethical pillar/sector slice, or any outer variable dot to inspect its full class profile, indicators, treaties, and actions on the right.</p>
           <div class="svg-box"><svg id="atlasRadialSvg" viewBox="0 0 620 600" style="width:100%; height:auto; display:block;"></svg></div>
         </div>
         <div class="card" id="atlasRadialDetail"></div>
@@ -1127,7 +1253,7 @@
       <div class="card" style="margin-bottom:14px; padding:12px 16px;">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
           <div>
-            <h3 style="margin:0;">16 Guided AI Ethics Storyteller Briefings (Plain-English Executive Walkthroughs)</h3>
+            <h3 style="margin:0;">16 Guided AI Ethics Storyteller Briefings (Executive Walkthroughs)</h3>
             <p style="margin:2px 0 0; font-size:0.81rem; color:var(--muted);">Step through 16 foundational AI ethics dilemmas anchored directly to live ontology equations, philosophical theories, normative documents, and 1-click simulation.</p>
           </div>
           <div class="filter-pills" id="atlasStoryFilterBar">
@@ -1823,7 +1949,7 @@
     <div class="form-row" style="background:#f8faff; border:1px solid var(--border); border-radius:8px; padding:9px 12px;">
       <label style="display:flex; align-items:center; gap:9px; cursor:pointer; margin:0;">
         <input type="checkbox" id="setHoverHelp" checked style="width:auto; transform:scale(1.15);">
-        <span><strong>Mouseover Explanation Overlays (40% Transparent Glass Help)</strong> — Show plain-English explanations when hovering main tabs, Ontology Atlas views, Feedback Loop elements, and Country Benchmarks (Default: ON)</span>
+        <span><strong>Mouseover Explanation Overlays (40% Transparent Glass Help)</strong> — Show contextual explanations when hovering main tabs, Ontology Atlas views, Feedback Loop elements, charts, and Country Benchmarks (Default: ON)</span>
       </label>
     </div>
     <div class="callout teal" style="font-size:0.82rem;">
@@ -1973,28 +2099,352 @@ const REL_IN = {};
   (REL_IN[r["aie:targetConcept"]] ||= []).push(r);
 });
 
-// ===== NAVIGATION =====
+// ===== NAVIGATION + CONTEXTUAL BACK HISTORY STACK =====
+const TAB_LABELS = {
+  atlas: "1. Ontology Atlas",
+  benchmarks: "2. Country & Sector Benchmarks",
+  explorer: "3. Concept, Document & Graph Explorer",
+  standards: "4. Documents, APIs & OWL2",
+  datadirectory: "5. Country AI Ethics Data",
+  simulator: "6. AI Ethics Simulator"
+};
+
+window.AIENavHistory = (function () {
+  const stack = [];
+
+  function getActiveTab() {
+    const activeBtn = document.querySelector("#mainNav button.active");
+    return activeBtn ? activeBtn.dataset.tab : "atlas";
+  }
+
+  function getActiveAtlasLens() {
+    const activeLensBtn = document.querySelector("#atlasLensNav button.active");
+    return activeLensBtn ? { id: activeLensBtn.dataset.lens, label: activeLensBtn.textContent.trim() } : null;
+  }
+
+  function snapshotCurrent() {
+    const tab = getActiveTab();
+    const lens = tab === "atlas" ? getActiveAtlasLens() : null;
+    return {
+      tab,
+      tabLabel: TAB_LABELS[tab] || tab,
+      atlasLensId: lens ? lens.id : null,
+      atlasLensLabel: lens ? lens.label : null,
+      scrollY: window.scrollY || 0,
+      conceptId: typeof selectedConceptId !== "undefined" ? selectedConceptId : null
+    };
+  }
+
+  function updateUI() {
+    const bar = document.getElementById("navBackBar");
+    const btn = document.getElementById("btnNavBack");
+    const trail = document.getElementById("navBackTrail");
+    if (!bar || !btn || !trail) return;
+    if (!stack.length) {
+      bar.classList.remove("visible");
+      return;
+    }
+    const prev = stack[stack.length - 1];
+    const destName = prev.atlasLensLabel ? `${prev.tabLabel} · ${prev.atlasLensLabel}` : prev.tabLabel;
+    btn.innerHTML = `&larr; Back to ${escHtml(destName)}`;
+    const curTab = getActiveTab();
+    trail.innerHTML = `<span>Navigated from <strong>${escHtml(destName)}</strong> &rarr; <strong>${escHtml(TAB_LABELS[curTab] || curTab)}</strong></span>` +
+      (stack.length > 1 ? `<span class="pill" style="font-size:0.68rem;">${stack.length} steps in history</span>` : "") +
+      `<span style="font-size:0.71rem; opacity:0.8;">(Shortcut: <code>Alt+&larr;</code>)</span>`;
+    bar.classList.add("visible");
+  }
+
+  function pushBeforeNavigate(targetTab) {
+    const snap = snapshotCurrent();
+    if (snap.tab === targetTab) return;
+    const top = stack[stack.length - 1];
+    if (!top || top.tab !== snap.tab || top.atlasLensId !== snap.atlasLensId) {
+      stack.push(snap);
+      if (stack.length > 25) stack.shift();
+    }
+  }
+
+  function back() {
+    if (!stack.length) return;
+    const prev = stack.pop();
+    activateTabDirect(prev.tab);
+    if (prev.tab === "atlas" && prev.atlasLensId && window.AtlasUI && window.AtlasUI.switchLens) {
+      window.AtlasUI.switchLens(prev.atlasLensId);
+    }
+    updateUI();
+    window.scrollTo({ top: prev.scrollY || 0, behavior: "smooth" });
+  }
+
+  function clear() {
+    stack.length = 0;
+    updateUI();
+  }
+
+  return {
+    pushBeforeNavigate,
+    back,
+    clear,
+    updateUI,
+    depth() { return stack.length; }
+  };
+})();
+
+function activateTabDirect(tabId) {
+  const btn = document.querySelector(`#mainNav button[data-tab="${tabId}"]`);
+  if (!btn) return;
+  document.querySelectorAll("#mainNav button").forEach(b => b.classList.remove("active"));
+  document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+  btn.classList.add("active");
+  const panel = document.getElementById("tab-" + tabId);
+  if (panel) panel.classList.add("active");
+  if (window.AIEPermalinkUI) window.AIEPermalinkUI.syncHash();
+}
+
 document.querySelectorAll("#mainNav button").forEach(btn => {
   btn.addEventListener("click", () => {
-    document.querySelectorAll("#mainNav button").forEach(b => b.classList.remove("active"));
-    document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
-    btn.classList.add("active");
-    document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
-    if (window.AIEPermalinkUI) window.AIEPermalinkUI.syncHash();
+    const targetTab = btn.dataset.tab;
+    if (window.AIENavHistory) window.AIENavHistory.pushBeforeNavigate(targetTab);
+    activateTabDirect(targetTab);
+    if (window.AIENavHistory) window.AIENavHistory.updateUI();
   });
 });
 
 function switchToTab(tabId) {
-  const btn = document.querySelector(`#mainNav button[data-tab="${tabId}"]`);
-  if (btn) btn.click();
+  if (window.AIENavHistory) window.AIENavHistory.pushBeforeNavigate(tabId);
+  activateTabDirect(tabId);
+  if (window.AIENavHistory) window.AIENavHistory.updateUI();
 }
 
+document.addEventListener("keydown", (e) => {
+  if (e.altKey && e.key === "ArrowLeft" && window.AIENavHistory && window.AIENavHistory.depth() > 0) {
+    e.preventDefault();
+    window.AIENavHistory.back();
+  }
+  if (e.key === "Escape" && window.AIEOntologyDownloadUI) {
+    window.AIEOntologyDownloadUI.closeMenu();
+  }
+});
+
+// ===== FULL-ONTOLOGY MULTI-FORMAT DOWNLOADER (JSON, JSON-LD, OWL 2 TURTLE, RDF/XML, CSV) =====
+window.AIEOntologyDownloadUI = (function () {
+  function triggerFile(content, filename, mime) {
+    const blob = new Blob([content], { type: mime });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+  }
+
+  function closeMenu() {
+    const m = document.getElementById("ontologyDownloadMenu");
+    const b = document.getElementById("btnDownloadOntology");
+    if (m) m.classList.remove("open");
+    if (b) b.setAttribute("aria-expanded", "false");
+  }
+
+  function toggleMenu(evt) {
+    if (evt) evt.stopPropagation();
+    const m = document.getElementById("ontologyDownloadMenu");
+    const b = document.getElementById("btnDownloadOntology");
+    if (!m) return;
+    const isOpen = m.classList.toggle("open");
+    if (b) b.setAttribute("aria-expanded", String(isOpen));
+  }
+
+  document.addEventListener("click", (e) => {
+    const wrap = document.getElementById("ontDownloadWrap");
+    if (wrap && !wrap.contains(e.target)) closeMenu();
+  });
+
+  function buildFullExportPayload() {
+    return {
+      ...ONT,
+      exportMetadata: {
+        exportedAt: new Date().toISOString(),
+        generator: "Analytic AI Ethics Dynamic World Model (AIE-DWM)",
+        completeness: "100% full ontology — all classes, properties, entities, formulas, IF-THEN rules, uncertainty profiles, data sources, countries, references, and typed relations"
+      }
+    };
+  }
+
+  function downloadJSON() {
+    closeMenu();
+    triggerFile(JSON.stringify(buildFullExportPayload(), null, 2), "analytic-ai-ethics-world-model-full.json", "application/json;charset=utf-8");
+  }
+
+  function downloadJSONLD() {
+    closeMenu();
+    triggerFile(JSON.stringify(buildFullExportPayload(), null, 2), "analytic-ai-ethics-world-model-full.jsonld", "application/ld+json;charset=utf-8");
+  }
+
+  function ttlStr(v) {
+    return JSON.stringify(String(v ?? ""));
+  }
+  function ttlUri(u) {
+    const s = String(u || "");
+    if (/^(aie|dwm|owl|rdfs|rdf|skos|dcterms|dcat|prov|qudt|bfo|xsd):[A-Za-z0-9_.\-]+$/.test(s)) return s;
+    if (/^https?:\/\//.test(s)) return `<${s}>`;
+    return `aie:${s.replace(/[^A-Za-z0-9_]/g, "_")}`;
+  }
+
+  function buildTurtle() {
+    const lines = [
+      `@prefix aie: <https://w3id.org/analytic-ai-ethics/ontology#> .`,
+      `@prefix dwm: <https://w3id.org/dynamic-world-model/core#> .`,
+      `@prefix owl: <http://www.w3.org/2002/07/owl#> .`,
+      `@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .`,
+      `@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .`,
+      `@prefix skos: <http://www.w3.org/2004/02/skos/core#> .`,
+      `@prefix dcterms: <http://purl.org/dc/terms/> .`,
+      `@prefix dcat: <http://www.w3.org/ns/dcat#> .`,
+      `@prefix prov: <http://www.w3.org/ns/prov#> .`,
+      `@prefix qudt: <http://qudt.org/schema/qudt/> .`,
+      `@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .`,
+      ``,
+      `aie:AnalyticAIEthicsWorldModel a owl:Ontology ;`,
+      `  rdfs:label ${ttlStr(ONT.metadata?.title || "Analytic AI Ethics Dynamic World Model")} ;`,
+      `  owl:versionInfo ${ttlStr(ONT.metadata?.version || "6.3.0")} ;`,
+      `  dcterms:description ${ttlStr(ONT.metadata?.description || "")} .`,
+      ``
+    ];
+    (ONT.owlClasses || []).forEach(cl => {
+      const parents = Array.isArray(cl["rdfs:subClassOf"]) ? cl["rdfs:subClassOf"] : [cl["rdfs:subClassOf"] || "owl:Thing"];
+      lines.push(`${ttlUri(cl["@id"])} a owl:Class ;`);
+      lines.push(`  rdfs:label ${ttlStr(cl["rdfs:label"] || cl["@id"])} ;`);
+      parents.forEach(p => lines.push(`  rdfs:subClassOf ${ttlUri(p)} ;`));
+      lines.push(`  skos:definition ${ttlStr(cl["skos:definition"] || "")} .`);
+    });
+    lines.push("");
+    (ONT.owlProperties || []).forEach(pr => {
+      lines.push(`${ttlUri(pr["@id"])} a ${ttlUri(pr["@type"] || "owl:ObjectProperty")} ;`);
+      lines.push(`  rdfs:label ${ttlStr(pr["rdfs:label"] || pr["@id"])} ;`);
+      lines.push(`  rdfs:comment ${ttlStr(pr["rdfs:comment"] || "")} .`);
+    });
+    lines.push("");
+    const skipKeys = new Set(["@id", "@type", "_cat", "_shortId", "_boxId"]);
+    ALL_CONCEPTS.forEach(item => {
+      const types = Array.isArray(item["@type"]) ? item["@type"] : [item["@type"] || "owl:NamedIndividual"];
+      const stmts = [`a ${types.map(ttlUri).join(", ")}`];
+      Object.entries(item).forEach(([k, v]) => {
+        if (skipKeys.has(k) || v === null || v === undefined) return;
+        const pred = k.includes(":") ? ttlUri(k) : `aie:${k.replace(/[^A-Za-z0-9_]/g, "_")}`;
+        if (typeof v === "string" || typeof v === "number" || typeof v === "boolean") {
+          stmts.push(`${pred} ${ttlStr(v)}`);
+        } else {
+          stmts.push(`${pred} ${ttlStr(JSON.stringify(v))}`);
+        }
+      });
+      lines.push(`${ttlUri(item["@id"])}\n  ${stmts.join(" ;\n  ")} .`);
+    });
+    lines.push("");
+    (ONT.relations || []).forEach((r, idx) => {
+      const s = ttlUri(r["aie:sourceConcept"]), p = ttlUri(r["aie:relationPredicate"]), t = ttlUri(r["aie:targetConcept"]);
+      lines.push(`${s} ${p} ${t} .`);
+      lines.push(`aie:rel_axiom_${idx + 1} a owl:Axiom ; owl:annotatedSource ${s} ; owl:annotatedProperty ${p} ; owl:annotatedTarget ${t} ; aie:causalRationale ${ttlStr(r["aie:causalRationale"] || "")} ; aie:relationCategory ${ttlStr(r["aie:relationCategory"] || "")} .`);
+    });
+    return lines.join("\n");
+  }
+
+  function downloadTurtle() {
+    closeMenu();
+    triggerFile(buildTurtle(), "analytic-ai-ethics-world-model-full.ttl", "text/turtle;charset=utf-8");
+  }
+
+  function xmlEsc(s) {
+    return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+  function fullIri(u) {
+    const s = String(u || "");
+    if (/^https?:\/\//.test(s)) return s;
+    const map = {
+      aie: "https://w3id.org/analytic-ai-ethics/ontology#",
+      dwm: "https://w3id.org/dynamic-world-model/core#",
+      owl: "http://www.w3.org/2002/07/owl#",
+      rdfs: "http://www.w3.org/2000/01/rdf-schema#",
+      skos: "http://www.w3.org/2004/02/skos/core#",
+      dcterms: "http://purl.org/dc/terms/",
+      dcat: "http://www.w3.org/ns/dcat#",
+      prov: "http://www.w3.org/ns/prov#",
+      qudt: "http://qudt.org/schema/qudt/"
+    };
+    const [pfx, rest] = s.split(":");
+    return map[pfx] ? (map[pfx] + rest) : ("https://w3id.org/analytic-ai-ethics/ontology#" + s.replace(/[^A-Za-z0-9_.\-]/g, "_"));
+  }
+
+  function buildOWLXML() {
+    const out = [
+      `<?xml version="1.0" encoding="UTF-8"?>`,
+      `<rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"`,
+      `         xmlns:rdfs="http://www.w3.org/2000/01/rdf-schema#"`,
+      `         xmlns:owl="http://www.w3.org/2002/07/owl#"`,
+      `         xmlns:skos="http://www.w3.org/2004/02/skos/core#"`,
+      `         xmlns:aie="https://w3id.org/analytic-ai-ethics/ontology#"`,
+      `         xmlns:dwm="https://w3id.org/dynamic-world-model/core#">`,
+      `  <owl:Ontology rdf:about="https://w3id.org/analytic-ai-ethics/ontology#AnalyticAIEthicsWorldModel">`,
+      `    <rdfs:label>${xmlEsc(ONT.metadata?.title || "Analytic AI Ethics Dynamic World Model")}</rdfs:label>`,
+      `    <owl:versionInfo>${xmlEsc(ONT.metadata?.version || "6.3.0")}</owl:versionInfo>`,
+      `  </owl:Ontology>`
+    ];
+    (ONT.owlClasses || []).forEach(cl => {
+      const parents = Array.isArray(cl["rdfs:subClassOf"]) ? cl["rdfs:subClassOf"] : [cl["rdfs:subClassOf"] || "owl:Thing"];
+      out.push(`  <owl:Class rdf:about="${xmlEsc(fullIri(cl["@id"]))}">`);
+      out.push(`    <rdfs:label>${xmlEsc(cl["rdfs:label"] || cl["@id"])}</rdfs:label>`);
+      parents.forEach(p => out.push(`    <rdfs:subClassOf rdf:resource="${xmlEsc(fullIri(p))}"/>`));
+      if (cl["skos:definition"]) out.push(`    <skos:definition>${xmlEsc(cl["skos:definition"])}</skos:definition>`);
+      out.push(`  </owl:Class>`);
+    });
+    const relsBySrc = {};
+    (ONT.relations || []).forEach(r => { (relsBySrc[r["aie:sourceConcept"]] ||= []).push(r); });
+    ALL_CONCEPTS.forEach(item => {
+      const types = Array.isArray(item["@type"]) ? item["@type"] : [item["@type"] || "owl:NamedIndividual"];
+      out.push(`  <owl:NamedIndividual rdf:about="${xmlEsc(fullIri(item["@id"]))}">`);
+      types.forEach(t => out.push(`    <rdf:type rdf:resource="${xmlEsc(fullIri(t))}"/>`));
+      out.push(`    <rdfs:label>${xmlEsc(item["rdfs:label"] || item["@id"])}</rdfs:label>`);
+      if (item["skos:definition"]) out.push(`    <skos:definition>${xmlEsc(item["skos:definition"])}</skos:definition>`);
+      if (item["dwm:formulaExpression"]) out.push(`    <dwm:formulaExpression>${xmlEsc(item["dwm:formulaExpression"])}</dwm:formulaExpression>`);
+      out.push(`    <aie:fullJsonPayload>${xmlEsc(JSON.stringify(item))}</aie:fullJsonPayload>`);
+      (relsBySrc[item["@id"]] || []).forEach(r => {
+        const predLocal = strip(r["aie:relationPredicate"]).replace(/[^A-Za-z0-9_]/g, "_");
+        out.push(`    <aie:${predLocal} rdf:resource="${xmlEsc(fullIri(r["aie:targetConcept"]))}"/>`);
+      });
+      out.push(`  </owl:NamedIndividual>`);
+    });
+    out.push(`</rdf:RDF>`);
+    return out.join("\n");
+  }
+
+  function downloadOWLXML() {
+    closeMenu();
+    triggerFile(buildOWLXML(), "analytic-ai-ethics-world-model-full.owl", "application/rdf+xml;charset=utf-8");
+  }
+
+  function downloadCSV() {
+    closeMenu();
+    const q = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+    const header = ["IRI", "Category", "Label", "DomainPillar", "ValueType", "Unit", "DefaultValue", "Polarity", "PrimaryDataSource", "SecondaryDataSources", "IndicatorReference", "Definition", "NarrativeWhat", "NarrativeWhy", "FormulaExpression", "RuleCount", "ReferencesCount", "FullJSON"];
+    const rows = [header.map(q).join(",")];
+    ALL_CONCEPTS.forEach(c => {
+      rows.push([
+        c["@id"], c._cat, c["rdfs:label"], c["aie:domainPillar"] || c["aie:primaryPillar"] || "",
+        c["dwm:valueType"] || "", c["dwm:unit"] || c["qudt:unit"] || "",
+        c["dwm:defaultValue"] !== undefined ? JSON.stringify(c["dwm:defaultValue"]) : "",
+        c["dwm:polarity"] || "", c["aie:primaryDataSource"] || "",
+        (c["aie:secondaryDataSources"] || []).join("; "), c["aie:indicatorReference"] || "",
+        c["skos:definition"] || c["rdfs:comment"] || "", c["aie:narrativeWhat"] || "", c["aie:narrativeWhy"] || "",
+        c["dwm:formulaExpression"] || c["dwm:normalizationFormula"] || c["dwm:deltaFormula"] || c["dwm:stateDependentHazardFormula"] || "",
+        (c["dwm:ifThenRules"] || []).length, (c["aie:references"] || []).length, JSON.stringify(c)
+      ].map(q).join(","));
+    });
+    triggerFile("\uFEFF" + rows.join("\n"), "analytic-ai-ethics-ontology-full-catalog.csv", "text/csv;charset=utf-8");
+  }
+
+  return { toggleMenu, closeMenu, downloadJSON, downloadJSONLD, downloadTurtle, downloadOWLXML, downloadCSV };
+})();
+
 function downloadOntologyJSON() {
-  const blob = new Blob([JSON.stringify(ONT, null, 2)], { type: "application/ld+json" });
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = "analytic-ai-ethics-world-model.jsonld";
-  a.click();
+  window.AIEOntologyDownloadUI.downloadJSONLD();
 }
 
 // ===== SHARED WORLD MODEL MATHEMATICAL ENGINE (1-to-1 Parity with Python Compiler) =====
@@ -2788,11 +3238,99 @@ function renderUncertaintyHTML(u) {
 
 function renderReferencesHTML(refs) {
   if (!refs || !refs.length) return "";
-  return `<div class="section-title">Grounded Literature &amp; Public Document References (IEEE Format)</div>
+  return `<div class="section-title">References (${refs.length})</div>
     <ol style="font-size:0.8rem; padding-left:20px; margin:4px 0 10px; line-height:1.5;">
       ${refs.map(r => `<li style="margin-bottom:4px;">${escHtml(r.ieee)} <a href="${escHtml(r.url)}" target="_blank" rel="noopener" style="font-weight:700;">[Open Source &#8599;]</a></li>`).join("")}
     </ol>`;
 }
+
+window.renderStateVariableSourcesHTML = function (c) {
+  if (!c || c._cat !== "stateVariables") return "";
+  const sid = strip(c["@id"]);
+  const primaryDs = c["aie:primaryDataSource"] ? CONCEPT_INDEX[c["aie:primaryDataSource"]] : null;
+  const secondaryIds = Array.isArray(c["aie:secondaryDataSources"]) ? c["aie:secondaryDataSources"] : [];
+  const secondaryList = secondaryIds.map(id => CONCEPT_INDEX[id]).filter(Boolean);
+
+  const seenDs = new Set([primaryDs?.["@id"], ...secondaryList.map(d => d["@id"])].filter(Boolean));
+  const fallbackIds = ["aie:ds_girai", "aie:ds_unesco_ram", "aie:ds_oecd_ai", "aie:ds_wjp_rol", "aie:ds_vdem"];
+  for (const fid of fallbackIds) {
+    if (secondaryList.length >= 2) break;
+    if (!seenDs.has(fid) && CONCEPT_INDEX[fid]) {
+      secondaryList.push(CONCEPT_INDEX[fid]);
+      seenDs.add(fid);
+    }
+  }
+
+  const countryExamples = [];
+  (ONT.calibratedCountries || []).forEach(cc => {
+    const ov = cc["dwm:initialStateOverrides"] || {};
+    if (ov[sid] !== undefined) {
+      countryExamples.push({ country: cc["rdfs:label"], iso: cc["aie:iso3"], val: ov[sid] });
+    }
+  });
+  const archExamples = [];
+  if (!countryExamples.length) {
+    (ONT.countryArchetypes || []).forEach(ar => {
+      const ov = ar["dwm:initialStateOverrides"] || {};
+      if (ov[sid] !== undefined) archExamples.push({ label: ar["rdfs:label"], val: ov[sid] });
+    });
+  }
+
+  const unit = c["dwm:unit"] || c["qudt:unit"] || "Normalized score (0–100)";
+  const vType = c["dwm:valueType"] || "numeric_bounded";
+  const rangeObj = c["dwm:range"];
+  const rangeStr = rangeObj ? `${rangeObj.min ?? 0} to ${rangeObj.max ?? 100}`
+    : ((c["dwm:allowedValues"] || []).length ? `Allowed values: ${c["dwm:allowedValues"].join(", ")}` : "0 to 100");
+  const defVal = c["dwm:defaultValue"] !== undefined ? JSON.stringify(c["dwm:defaultValue"]) : "50";
+  const indRef = c["aie:indicatorReference"] || c["rdfs:label"];
+  const primaryName = primaryDs ? primaryDs["rdfs:label"] : "Global AI Ethics Observatory";
+  const sampleValStr = countryExamples.length
+    ? `${countryExamples[0].country} = ${JSON.stringify(countryExamples[0].val)}`
+    : (archExamples.length ? `${archExamples[0].label} = ${JSON.stringify(archExamples[0].val)}` : `Global baseline = ${defVal}`);
+
+  const renderSourceRow = (ds, isPrimary) => {
+    const url = ds["dcat:landingPage"] || ds["aie:officialUrl"] || "";
+    const pub = ds["dcterms:publisher"] || "International Observatory";
+    const cov = ds["aie:geographicCoverage"] || "Global";
+    const freq = ds["dcterms:accrualPeriodicity"] || "Annual";
+    return `<div style="padding:6px 8px; border-radius:6px; border:1px solid #d5ebe7; background:${isPrimary ? '#f0fdfa' : '#f8fafc'}; margin-bottom:5px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
+        <div>
+          <span class="pill ${isPrimary ? 'emerald' : 'teal'}" style="font-size:0.66rem; margin-right:5px;">${isPrimary ? "PRIMARY SOURCE" : "COMPLEMENTARY SOURCE"}</span>
+          <strong>${escHtml(ds["rdfs:label"])}</strong>
+        </div>
+        ${url ? `<a href="${escHtml(url)}" target="_blank" rel="noopener" style="font-size:0.75rem; font-weight:750;">Open Data Portal &#8599;</a>` : ""}
+      </div>
+      <div style="font-size:0.75rem; color:var(--muted); margin-top:3px;">
+        Publisher: <strong>${escHtml(pub)}</strong> · Coverage: ${escHtml(cov)} · Updates: ${escHtml(freq)}
+        ${isPrimary && indRef ? `<br>Target Indicator: <code>${escHtml(indRef)}</code>` : ""}
+      </div>
+    </div>`;
+  };
+
+  return `<div class="sv-source-card">
+    <div class="sv-source-head">
+      <span>&#128202; Where to Obtain Values — Empirical Data Sources &amp; Concrete Example</span>
+      <span class="pill teal" style="font-size:0.68rem;">${(primaryDs ? 1 : 0) + secondaryList.length} Verified Sources</span>
+    </div>
+    <div class="sv-source-box">
+      <div class="sv-source-title">1. Authoritative Data Sources</div>
+      ${primaryDs ? renderSourceRow(primaryDs, true) : ""}
+      ${secondaryList.map(ds => renderSourceRow(ds, false)).join("")}
+    </div>
+    <div class="sv-source-box example">
+      <div class="sv-source-title">2. Measurement Format &amp; Concrete Example</div>
+      <div style="margin-bottom:5px;">
+        <strong>Unit:</strong> ${escHtml(unit)} &nbsp;·&nbsp; <strong>Type:</strong> <code>${escHtml(vType)}</code> &nbsp;·&nbsp; <strong>Range:</strong> ${escHtml(rangeStr)} &nbsp;·&nbsp; <strong>Global Baseline:</strong> <strong>${escHtml(defVal)}</strong>
+      </div>
+      <div style="margin-bottom:5px;">
+        <strong>How to Obtain an Example Value:</strong> Open <strong>${escHtml(primaryName)}</strong>, look up indicator <code>${escHtml(indRef)}</code> for your target country/year, and record the observed figure in <em>${escHtml(unit)}</em> (for example: <strong>${escHtml(sampleValStr)}</strong>).${secondaryList.length ? ` Cross-check against <strong>${escHtml(secondaryList[0]["rdfs:label"])}</strong> to confirm consistency or fill missing years.` : ""}
+      </div>
+      ${countryExamples.length ? `<div style="margin-top:5px;"><strong>Real-World Calibrated Country Examples:</strong> ${countryExamples.slice(0, 6).map(ex => `<span class="pill emerald" style="font-size:0.7rem; margin:2px;">${escHtml(ex.country)} (${escHtml(ex.iso)}): <strong>${escHtml(JSON.stringify(ex.val))}</strong></span>`).join("")}</div>` : (archExamples.length ? `<div style="margin-top:5px;"><strong>Archetype Reference Examples:</strong> ${archExamples.slice(0, 4).map(ex => `<span class="pill" style="font-size:0.7rem; margin:2px;">${escHtml(ex.label)}: <strong>${escHtml(JSON.stringify(ex.val))}</strong></span>`).join("")}</div>` : "")}
+      ${c["aie:measurementNotes"] ? `<div style="font-size:0.76rem; color:var(--muted); margin-top:5px;"><strong>Measurement Note:</strong> ${escHtml(c["aie:measurementNotes"])}</div>` : ""}
+    </div>
+  </div>`;
+};
 
 function renderRelationItemHTML(r, peerUri, dirArrow) {
   const peerLbl = CONCEPT_INDEX[peerUri]?.["rdfs:label"] || peerUri;
@@ -2807,7 +3345,7 @@ function renderRelationItemHTML(r, peerUri, dirArrow) {
       <div><strong>Exact Definition:</strong> ${escHtml(r["skos:definition"] || "")}</div>
       <div style="margin-top:3px;"><strong>What It Means:</strong> ${escHtml(r["aie:narrativeWhat"] || r["aie:causalRationale"] || "")}</div>
       <div style="margin-top:3px;"><strong>Why It Matters:</strong> ${escHtml(r["aie:narrativeWhy"] || "")}</div>
-      ${refs.length ? `<div style="margin-top:4px;"><strong>IEEE References:</strong> ${refs.map(rf => `<div style="font-size:0.73rem; color:#334155; margin-top:2px;">&bull; ${escHtml(rf.ieee)} <a href="${escHtml(rf.url)}" target="_blank" rel="noopener">[Link &#8599;]</a></div>`).join("")}</div>` : ""}
+      ${refs.length ? `<div style="margin-top:4px;"><strong>References:</strong> ${refs.map(rf => `<div style="font-size:0.73rem; color:#334155; margin-top:2px;">&bull; ${escHtml(rf.ieee)} <a href="${escHtml(rf.url)}" target="_blank" rel="noopener">[Link &#8599;]</a></div>`).join("")}</div>` : ""}
     </div>
   </details>`;
 }
@@ -2833,9 +3371,10 @@ function selectConcept(uri, jumpToTab = false) {
     </div>
     <div class="callout"><strong>Exact Definition:</strong> ${escHtml(c["skos:definition"] || c["rdfs:comment"])}</div>
     ${(c["aie:narrativeWhat"] || c["aie:narrativeWhy"]) ? `<div class="callout teal">
-      ${c["aie:narrativeWhat"] ? `<div><strong>What It Is All About (Plain Language):</strong> ${escHtml(c["aie:narrativeWhat"])}</div>` : ""}
+      ${c["aie:narrativeWhat"] ? `<div><strong>What It Is All About:</strong> ${escHtml(c["aie:narrativeWhat"])}</div>` : ""}
       ${c["aie:narrativeWhy"] ? `<div style="margin-top:6px;"><strong>Why It Matters in AI Ethics:</strong> ${escHtml(c["aie:narrativeWhy"])}</div>` : ""}
     </div>` : ""}
+    ${c._cat === "stateVariables" ? window.renderStateVariableSourcesHTML(c) : ""}
     ${hasIntuition ? `<div class="callout purple">
       <strong>Intuitive Guide for Policymakers &amp; General Public (No Math Required)</strong>
       <div style="margin-top:4px;"><strong>What it represents:</strong> ${escHtml(c["aie:formulaIntuitionWhat"] || c["aie:loopIntuitionWhat"])}</div>
@@ -2844,10 +3383,10 @@ function selectConcept(uri, jumpToTab = false) {
     ${renderUncertaintyHTML(c["dwm:uncertainty"])}
     ${c["aie:policyRelevance"] ? `<div class="callout"><strong>Ethical &amp; Policy Relevance:</strong> ${escHtml(c["aie:policyRelevance"])}</div>` : ""}
     ${(c["aie:corePrinciples"] || []).length ? `<div class="section-title">Codified Ethical Principles</div><div>${c["aie:corePrinciples"].map(p => `<span class="pill purple">${escHtml(p)}</span>`).join("")}</div>` : ""}
-    ${c["dwm:normalizationFormula"] ? `<div class="section-title">Normalization Formula</div>${window.AIEEquationNarrator ? window.AIEEquationNarrator.renderFormulaCard(c, "normalization") : ""}<div class="code-block">${escHtml(c["dwm:normalizationFormula"])}</div>` : ""}
-    ${c["dwm:formulaExpression"] ? `<div class="section-title">Analytic Equation</div>${window.AIEEquationNarrator ? window.AIEEquationNarrator.renderFormulaCard(c, "analytic") : ""}<details style="margin-top:4px;"><summary style="cursor:pointer; font-size:0.78rem; font-weight:700; color:var(--muted);">Show Exact Mathematical &amp; DSL Expression</summary><div style="font-size:0.83rem;margin:5px 0 4px;">${escHtml(c["dwm:humanReadableFormula"] || "")}</div><div class="code-block">${escHtml(c["dwm:formulaExpression"])}</div></details>` : ""}
-    ${c["dwm:deltaFormula"] ? `<div class="section-title">Annual Temporal Drift Equation</div>${window.AIEEquationNarrator ? window.AIEEquationNarrator.renderFormulaCard(c, "temporal") : ""}<div class="code-block">${escHtml(c["dwm:deltaFormula"])}</div>` : ""}
-    ${c["dwm:stateDependentHazardFormula"] ? `<div class="section-title">State-Dependent Crisis Hazard Equation</div>${window.AIEEquationNarrator ? window.AIEEquationNarrator.renderFormulaCard(c, "hazard") : ""}<div class="code-block">${escHtml(c["dwm:stateDependentHazardFormula"])}</div>` : ""}
+    ${c["dwm:formulaExpression"] ? `<div class="section-title">Analytic Equation</div>${c["dwm:humanReadableFormula"] ? `<div style="font-size:0.85rem; font-weight:650; margin-bottom:5px;">${escHtml(c["dwm:humanReadableFormula"])}</div>` : ""}<div class="code-block" style="margin-bottom:8px;">${escHtml(c["dwm:formulaExpression"])}</div>${window.AIEEquationNarrator ? window.AIEEquationNarrator.renderFormulaCard(c, "analytic") : ""}` : ""}
+    ${c["dwm:normalizationFormula"] ? `<div class="section-title">Normalization Formula</div><div class="code-block" style="margin-bottom:8px;">${escHtml(c["dwm:normalizationFormula"])}</div>${window.AIEEquationNarrator ? window.AIEEquationNarrator.renderFormulaCard(c, "normalization") : ""}` : ""}
+    ${c["dwm:deltaFormula"] ? `<div class="section-title">Annual Temporal Drift Equation</div><div class="code-block" style="margin-bottom:8px;">${escHtml(c["dwm:deltaFormula"])}</div>${window.AIEEquationNarrator ? window.AIEEquationNarrator.renderFormulaCard(c, "temporal") : ""}` : ""}
+    ${c["dwm:stateDependentHazardFormula"] ? `<div class="section-title">State-Dependent Crisis Hazard Equation</div><div class="code-block" style="margin-bottom:8px;">${escHtml(c["dwm:stateDependentHazardFormula"])}</div>${window.AIEEquationNarrator ? window.AIEEquationNarrator.renderFormulaCard(c, "hazard") : ""}` : ""}
     ${(c["dwm:ifThenRules"] || []).length ? `<div class="section-title">IF-THEN Deontic &amp; Threshold Rules (${c["dwm:ifThenRules"].length} · Uncertainty-Aware)</div>` + c["dwm:ifThenRules"].map(r => `<div class="rule-card">
       <div class="rid">${escHtml(r.ruleId)} ${r["dwm:uncertainty"] ? `<span class="pill amber" style="font-size:0.66rem; margin-left:6px;">Boundary &plusmn;${r["dwm:uncertainty"].thresholdSigma} · Effect &plusmn;${Math.round(r["dwm:uncertainty"].effectMultiplierSigma * 100)}% · Conf ${Math.round(r["dwm:uncertainty"].triggerConfidence * 100)}%</span>` : ""}</div>
       <div style="font-size:0.78rem; margin-bottom:4px;"><strong>IF</strong> <code>${escHtml(r.condition)}</code> <strong>THEN</strong> <code>${escHtml(r.effect)}</code></div>
@@ -2855,7 +3394,7 @@ function selectConcept(uri, jumpToTab = false) {
       ${r["aie:ruleIntuitionWhy"] ? `<div style="font-size:0.79rem; color:#475569;">${escHtml(r["aie:ruleIntuitionWhy"])}</div>` : ""}
     </div>`).join("") : ""}
     ${renderReferencesHTML(c["aie:references"])}
-    <div class="section-title">Connected Relations (${inRels.length} Inbound · ${outRels.length} Outbound — Click Any Relation for Definition, What/Why, Uncertainty &amp; IEEE References)</div>
+    <div class="section-title">Connected Relations (${inRels.length} Inbound · ${outRels.length} Outbound — Click Any Relation for Definition, What/Why, Uncertainty &amp; References)</div>
     <div class="grid grid-2">
       <div>${inRels.slice(0, 14).map(r => renderRelationItemHTML(r, r["aie:sourceConcept"], "in")).join("") || "<small>None</small>"}</div>
       <div>${outRels.slice(0, 14).map(r => renderRelationItemHTML(r, r["aie:targetConcept"], "out")).join("") || "<small>None</small>"}</div>
@@ -3186,7 +3725,7 @@ window.AIEExportUI = (function () {
       }),
       ...(Object.keys(firedMap).length ? [] : ["- _No threshold override rules fired._"]),
       ``,
-      `## 4. Grounded IEEE References (${uniqRefs.length})`,
+      `## 4. Grounded References (${uniqRefs.length})`,
       ...uniqRefs.slice(0, 20).map((rf, i) => `${i + 1}. ${rf.ieee} [Link](${rf.url})`),
       ``
     ].join("\n");
@@ -3443,7 +3982,7 @@ window.AIEEquationNarrator = (function () {
       else if (isOrd) howText = `Because this indicator uses ordered maturity tiers or active legal checklist items, the formula maps each qualitative level or item count onto a clean 0–100 numerical score.`;
       else if (isDiv) howText = `It divides the raw real-world figure by its reference ceiling and multiplies by 100, capping at 100 so extreme outliers do not break downstream risk equations.`;
       return `<div class="eq-narr-card">
-        <div class="eq-narr-head">&#128214; Plain-English Walkthrough of This Normalization Formula</div>
+        <div class="eq-narr-head">&#128214; Intuitive Explanation of This Normalization Formula</div>
         <div class="eq-narr-step">
           <div class="eq-narr-step-title">1. Building Block (Raw Input)</div>
           <div>Takes the real-world measurement of <strong>${escHtml(c["rdfs:label"])}</strong> (type: <code>${escHtml(vType)}</code>, unit: <strong>${escHtml(unit)}</strong>, typical baseline: <strong>${escHtml(defVal)}</strong>).</div>
@@ -3571,8 +4110,8 @@ window.AIEEquationNarrator = (function () {
         `<span class="pill emerald" style="font-size:0.69rem;">70–100 Strong / Rights-Respecting</span>`;
     }
 
-    const headLabel = mode === "temporal" ? "Plain-English Walkthrough of This Temporal Drift Equation"
-      : (mode === "hazard" ? "Plain-English Walkthrough of This Shock Hazard Equation" : "Plain-English Walkthrough of This Analytic Equation");
+    const headLabel = mode === "temporal" ? "Intuitive Explanation of This Temporal Drift Equation"
+      : (mode === "hazard" ? "Intuitive Explanation of This Shock Hazard Equation" : "Intuitive Explanation of This Analytic Equation");
 
     return `<div class="eq-narr-card">
       <div class="eq-narr-head">&#128214; ${headLabel}</div>
@@ -3610,7 +4149,7 @@ renderConceptList();
 selectConcept(selectedConceptId);
 renderStandardsTab();
 </script>
-<!-- INLINED: atlas.js (121.0 KB) -->
+<!-- INLINED: atlas.js (121.5 KB) -->
 <script>
 /**
  * ANALYTIC AI ETHICS ONTOLOGY ATLAS — 9 Interactive Visual Lenses (AIE-DWM v2.0)
@@ -3996,7 +4535,7 @@ renderStandardsTab();
           <button class="btn secondary" style="padding:4px 9px; font-size:0.76rem;" onclick="window.AtlasUI.selectLayeredBox('${tb}')">Inspect ${esc(tgtBox.label)} &rarr;</button>
         </div>
         <div class="section-title">All ${rels.length} Individual Relations on This Arrow</div>
-        <div style="max-height:420px; overflow-y:auto; display:grid; gap:7px;">
+        <div style="display:grid; gap:7px;">
           ${rels.map(r => {
             const sc = EXT_INDEX[r["aie:sourceConcept"]], tc = EXT_INDEX[r["aie:targetConcept"]];
             return `<div style="background:#f8f9fd; border:1px solid #e2e8f4; border-radius:7px; padding:8px 10px; font-size:0.79rem;">
@@ -4062,7 +4601,7 @@ renderStandardsTab();
         ${outArcs.length ? outArcs.map(a => `<span class="link-chip" style="border-color:#a7f3d0; background:#ecfdf5; color:#065f46;" onclick="window.AtlasUI.selectLayeredEdge('${a.sb}','${a.tb}')">${esc(BOX_MAP[a.tb].label)} <strong>(${a.count})</strong></span>`).join("") : "<small style='color:var(--muted);'>None under current filter</small>"}
       </div>
       <div class="section-title">All ${members.length} Concepts Inside "${esc(b.label)}"</div>
-      <div style="max-height:285px; overflow-y:auto;">
+      <div>
         ${members.map(m => `<span class="link-chip" onclick="window.openConceptFromAtlas('${m["@id"]}')">${esc(m["rdfs:label"])}</span>`).join("")}
       </div>`;
   }
@@ -4246,16 +4785,16 @@ renderStandardsTab();
       ${c["aie:narrativeWhat"] ? `<div class="callout teal" style="font-size:0.82rem; margin:6px 0 8px;"><strong>What It Means:</strong> ${esc(c["aie:narrativeWhat"])}<br><br><strong>Why It Matters:</strong> ${esc(c["aie:narrativeWhy"] || c["aie:policyRelevance"] || "")}</div>` : (c["aie:policyRelevance"] ? `<div class="callout teal"><strong>Why Ethicists &amp; Policymakers Care:</strong> ${esc(c["aie:policyRelevance"])}</div>` : "")}
       ${owlCls ? `<div style="font-size:0.79rem; background:var(--code-bg); border:1px solid var(--border); border-radius:7px; padding:7px 10px; margin:7px 0;"><strong>Ontology Class Context (${esc(owlCls["rdfs:label"])}):</strong> ${esc(owlCls["skos:definition"] || "")}</div>` : ""}
       ${unc ? `<div style="font-size:0.79rem; margin:6px 0;"><strong>Uncertainty Profile:</strong> <span class="pill">${esc(unc.uncertaintyType || "probabilistic")}</span> ${unc.sigma !== undefined ? `±${unc.sigma} (95% CI ±${unc.ci95HalfWidth})` : (unc.formulaSigma !== undefined ? `Formula ±${unc.formulaSigma}` : "")} · Confidence: <strong>${esc(unc.epistemicConfidence || "medium")}</strong></div>` : ""}
-      ${ds ? `<div style="font-size:0.81rem; margin:8px 0;"><strong>Empirical Data Source:</strong> ${esc(ds["rdfs:label"])} (<a href="${esc(ds["dcat:landingPage"])}" target="_blank" rel="noopener">Open Portal &nearr;</a>)<br><small style="color:var(--muted);">Indicator: ${esc(c["aie:indicatorReference"])}</small></div>` : ""}
+      ${c._cat === "stateVariables" && window.renderStateVariableSourcesHTML ? window.renderStateVariableSourcesHTML(c) : (ds ? `<div style="font-size:0.81rem; margin:8px 0;"><strong>Empirical Data Source:</strong> ${esc(ds["rdfs:label"])} (<a href="${esc(ds["dcat:landingPage"])}" target="_blank" rel="noopener">Open Portal &nearr;</a>)<br><small style="color:var(--muted);">Indicator: ${esc(c["aie:indicatorReference"])}</small></div>` : "")}
       ${constituentSvs.length ? `<div class="section-title">Constituent State Variables in This Class/Pillar (${constituentSvs.length}) — Click Any to Focus</div><div>${constituentSvs.map(s => `<span class="link-chip" onclick="window.AtlasUI.selectRadialNode('${s["@id"]}')">${esc(s["rdfs:label"])}</span>`).join("")}</div>` : ""}
       ${relatedDvs.length ? `<div class="section-title">Connected Derived Risk &amp; Integrity Indices (${relatedDvs.length})</div><div>${relatedDvs.slice(0, 10).map(dv => `<span class="link-chip" style="background:#f0fdfa; border-color:#99f6e4; color:#0f766e;" onclick="window.openConceptFromAtlas('${dv["@id"]}')">${esc(dv["rdfs:label"])}</span>`).join("")}</div>` : ""}
       ${rules.length ? `<div class="section-title">Executable IF-THEN Deontic &amp; Threshold Rules (${rules.length})</div>${rules.map(r => `<div class="rule-card"><div class="rid">${esc(r.ruleId)} (${esc(r.ruleType || "rule")})</div><div style="font-size:0.79rem;">${esc(r["aie:ruleIntuitionWhat"] || r.explanation)}</div></div>`).join("")}` : ""}
-      ${c["dwm:formulaExpression"] || c["dwm:normalizationFormula"] ? `<div class="section-title">How It Is Calculated (Analytic Equation)</div>${window.AIEEquationNarrator ? window.AIEEquationNarrator.renderHTML(c) : ""}${c["dwm:humanReadableFormula"] ? `<details style="margin-top:4px;"><summary style="cursor:pointer; font-size:0.76rem; font-weight:700; color:var(--muted);">Show Raw Formula Expression</summary><div class="code-block" style="margin-top:4px;">${esc(c["dwm:humanReadableFormula"])}</div></details>` : ""}` : (c["dwm:humanReadableFormula"] ? `<div class="section-title">How It Is Calculated</div><div class="code-block">${esc(c["dwm:humanReadableFormula"])}</div>` : "")}
+      ${c["dwm:formulaExpression"] ? `<div class="section-title">Analytic Equation</div>${c["dwm:humanReadableFormula"] ? `<div style="font-size:0.83rem; font-weight:650; margin-bottom:4px;">${esc(c["dwm:humanReadableFormula"])}</div>` : ""}<div class="code-block" style="margin-bottom:7px;">${esc(c["dwm:formulaExpression"])}</div>${window.AIEEquationNarrator ? window.AIEEquationNarrator.renderFormulaCard(c, "analytic") : ""}` : (c["dwm:normalizationFormula"] ? `<div class="section-title">Normalization Formula</div><div class="code-block" style="margin-bottom:7px;">${esc(c["dwm:normalizationFormula"])}</div>${window.AIEEquationNarrator ? window.AIEEquationNarrator.renderFormulaCard(c, "normalization") : ""}` : (c["dwm:humanReadableFormula"] ? `<div class="section-title">Analytic Equation</div><div class="code-block">${esc(c["dwm:humanReadableFormula"])}</div>` : ""))}
       ${docs.length ? `<div class="section-title">Governing Normative Documents &amp; Treaties (${docs.length})</div><div>${docs.slice(0, 10).map(d => `<span class="link-chip" style="background:#eef2ff; border-color:#c7d2fe; color:#3730a3;" onclick="window.openConceptFromAtlas('${d["@id"]}')">${esc(d["rdfs:label"])}</span>`).join("")}</div>` : ""}
       ${actions.length ? `<div class="section-title">Governance Actions Targeting This Area (${actions.length})</div><div>${actions.slice(0, 10).map(a => `<span class="link-chip" style="background:#ecfdf5; border-color:#a7f3d0; color:#065f46;" onclick="window.AtlasUI.jumpToFlowAction('${short(a["@id"])}')">${esc(a["rdfs:label"])} &rarr; Trace</span>`).join("")}</div>` : ""}
       ${events.length ? `<div class="section-title">Shocks &amp; Breakthroughs Perturbing This Area (${events.length})</div><div>${events.slice(0, 6).map(ev => `<span class="link-chip" style="background:#fff1f2; border-color:#fecdd3; color:#be123c;" onclick="window.openConceptFromAtlas('${ev["@id"]}')">${esc(ev["rdfs:label"])}</span>`).join("")}</div>` : ""}
       ${loops.length ? `<div class="section-title">Participating Causal Feedback Loops (${loops.length})</div><div>${loops.slice(0, 6).map(lp => `<span class="link-chip" onclick="window.AtlasUI.selectLoop('${lp["@id"]}'); window.AtlasUI.switchLens('looptheater');">${esc(lp["aie:loopCode"])}: ${esc(lp["rdfs:label"])}</span>`).join("")}</div>` : ""}
-      ${refs.length ? `<div class="section-title">Grounded References (${refs.length})</div><ul style="margin:4px 0 0; padding-left:18px; font-size:0.78rem;">${refs.map(r => `<li style="margin-bottom:3px;">${esc(r.ieee)} ${r.url ? `<a href="${esc(r.url)}" target="_blank" rel="noopener">Open &nearr;</a>` : ""}</li>`).join("")}</ul>` : ""}
+      ${refs.length ? `<div class="section-title">References (${refs.length})</div><ul style="margin:4px 0 0; padding-left:18px; font-size:0.78rem;">${refs.map(r => `<li style="margin-bottom:3px;">${esc(r.ieee)} ${r.url ? `<a href="${esc(r.url)}" target="_blank" rel="noopener">Open &nearr;</a>` : ""}</li>`).join("")}</ul>` : ""}
       <div style="margin-top:12px; display:flex; gap:8px; flex-wrap:wrap;">
         <button class="btn" onclick="window.openConceptFromAtlas('${c["@id"]}')">Open Technical Spec</button>
         <button class="btn secondary" onclick="window.focusGraphFromAtlas('${c["@id"]}')">Causal Graph</button>
@@ -4374,7 +4913,7 @@ renderStandardsTab();
       const nm = dn.item["rdfs:label"];
       const dvPol = dn.item["dwm:polarity"] === "higher_increases_ethical_risk" ? "Risk score (lower is safer)" : "Ethical integrity score (higher is better)";
       const dvTipT = `Derived Pillar (L${dn.item["dwm:abstractionLevel"]}): ${nm}`;
-      const dvTipB = `<strong>Role:</strong> ${dvPol} · Combines ${(dn.item["dwm:inputs"] || []).length} upstream inputs${(dn.item["dwm:ifThenRules"] || []).length ? ` + ${(dn.item["dwm:ifThenRules"] || []).length} IF-THEN guardrail rules` : ""}.<br><br><strong>What it calculates:</strong> ${esc((dn.item["aie:formulaIntuitionWhat"] || dn.item["aie:narrativeWhat"] || dn.item["skos:definition"] || "").slice(0, 270))}<br><br><em>Click to read the full plain-English Analytic Equation walkthrough.</em>`;
+      const dvTipB = `<strong>Role:</strong> ${dvPol} · Combines ${(dn.item["dwm:inputs"] || []).length} upstream inputs${(dn.item["dwm:ifThenRules"] || []).length ? ` + ${(dn.item["dwm:ifThenRules"] || []).length} IF-THEN guardrail rules` : ""}.<br><br><strong>What it calculates:</strong> ${esc((dn.item["aie:formulaIntuitionWhat"] || dn.item["aie:narrativeWhat"] || dn.item["skos:definition"] || "").slice(0, 270))}<br><br><em>Click to view the Analytic Equation and intuitive breakdown.</em>`;
       out += `<g style="cursor:pointer" onclick="window.openConceptFromAtlas('${dn.item["@id"]}')" ${hoverAttr(dvTipT, dvTipB)}>
         <rect x="${dn.x}" y="${dn.y}" width="${boxW}" height="${dn.h}" rx="7" fill="#f0fdfa" stroke="#0d7377" stroke-width="1.6"/>
         <text x="${dn.x + 8}" y="${dn.y + dn.h / 2 + 3.5}" font-size="10.1" font-weight="650" fill="#0f1b3d">L${dn.item["dwm:abstractionLevel"]} · ${esc(nm.length > 28 ? nm.slice(0, 26) + "…" : nm)}</text>
@@ -4404,7 +4943,7 @@ renderStandardsTab();
         </div>
         <button class="btn" style="background:#047857; border-color:#047857;" onclick="window.LLMSimUI && window.LLMSimUI.simulatePromptFromAtlas(${esc(JSON.stringify(simPrompt))})">&#9654; Simulate This in AI Ethics Simulator</button>
       </div>
-      ${flowMode === "action" ? `<div class="callout amber"><strong>Normative &amp; Operational Trade-Offs:</strong> ${esc(srcObj["dwm:unintendedSideEffects"])}</div>` : `${window.AIEEquationNarrator ? window.AIEEquationNarrator.renderFormulaCard(srcObj, "hazard") : ""}<div class="callout purple"><strong>Endogenous Hazard Formula:</strong> <code>${esc(srcObj["dwm:stateDependentHazardFormula"])}</code></div>`}`;
+      ${flowMode === "action" ? `<div class="callout amber"><strong>Normative &amp; Operational Trade-Offs:</strong> ${esc(srcObj["dwm:unintendedSideEffects"])}</div>` : `<div class="callout purple"><strong>Endogenous Hazard Formula:</strong> <code>${esc(srcObj["dwm:stateDependentHazardFormula"])}</code></div>${window.AIEEquationNarrator ? window.AIEEquationNarrator.renderFormulaCard(srcObj, "hazard") : ""}`}`;
   }
 
   // =========================================================================
@@ -4662,7 +5201,7 @@ renderStandardsTab();
       <span class="pill ${isBal ? 'teal' : (isVirt ? 'emerald' : 'rose')}">${esc(lp["aie:loopCode"])} · ${esc(lp["aie:loopPolarity"])}</span>
       <h3 style="margin:6px 0 4px;">${esc(lp["rdfs:label"])}</h3>
       <p style="font-size:0.84rem; margin:0 0 8px;">${esc(lp["skos:definition"])}</p>
-      ${lp["aie:loopIntuitionWhat"] ? `<div class="callout teal" style="font-size:0.8rem; margin-bottom:8px;"><strong>Plain-Language Cycle Story:</strong> ${esc(lp["aie:loopIntuitionWhat"])}<br><span style="color:#475569;">${esc(lp["aie:loopIntuitionWhy"] || "")}</span></div>` : ""}
+      ${lp["aie:loopIntuitionWhat"] ? `<div class="callout teal" style="font-size:0.8rem; margin-bottom:8px;"><strong>How This Feedback Loop Works:</strong> ${esc(lp["aie:loopIntuitionWhat"])}<br><span style="color:#475569;">${esc(lp["aie:loopIntuitionWhy"] || "")}</span></div>` : ""}
       <div class="callout amber" style="font-size:0.82rem;"><strong>Tipping Point Condition:</strong> ${esc(lp["aie:tippingPointCondition"])}</div>
       <div class="section-title">Primary Governance Levers Steering This Loop</div>
       <div>${(lp["aie:primaryPolicyLever"] || []).map(u => `<span class="link-chip" style="background:#ecfdf5; border-color:#a7f3d0; color:#065f46;" onclick="window.AtlasUI.jumpToFlowAction('${short(u)}')">${esc(EXT_INDEX[u]?.["rdfs:label"] || short(u))} &rarr; Trace</span>`).join("")}</div>`;
@@ -4730,7 +5269,7 @@ renderStandardsTab();
           <div style="font-size:0.75rem; font-weight:800; color:var(--muted); text-transform:uppercase;">Anchored Live Ontology Concept</div>
           <h3 style="margin:4px 0;">${esc(concept ? concept["rdfs:label"] : cur.concept)}</h3>
           <p style="font-size:0.82rem; color:var(--muted); margin:4px 0 8px;">${esc(concept ? (concept["skos:definition"] || concept["rdfs:comment"]) : "")}</p>
-          ${concept && (concept["dwm:formulaExpression"] || concept["dwm:normalizationFormula"]) && window.AIEEquationNarrator ? `<div style="margin-bottom:8px;">${window.AIEEquationNarrator.renderHTML(concept)}</div>` : (concept && concept["dwm:humanReadableFormula"] ? `<div class="code-block" style="font-size:0.76rem; margin-bottom:8px;">${esc(concept["dwm:humanReadableFormula"])}</div>` : "")}
+          ${concept && concept["dwm:formulaExpression"] ? `<div class="code-block" style="font-size:0.76rem; margin-bottom:6px;">${esc(concept["dwm:formulaExpression"])}</div>${window.AIEEquationNarrator ? `<div style="margin-bottom:8px;">${window.AIEEquationNarrator.renderFormulaCard(concept, "analytic")}</div>` : ""}` : (concept && concept["dwm:normalizationFormula"] ? `<div class="code-block" style="font-size:0.76rem; margin-bottom:6px;">${esc(concept["dwm:normalizationFormula"])}</div>${window.AIEEquationNarrator ? `<div style="margin-bottom:8px;">${window.AIEEquationNarrator.renderFormulaCard(concept, "normalization")}</div>` : ""}` : (concept && concept["dwm:humanReadableFormula"] ? `<div class="code-block" style="font-size:0.76rem; margin-bottom:8px;">${esc(concept["dwm:humanReadableFormula"])}</div>` : ""))}
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
             <button class="btn secondary" onclick="window.openConceptFromAtlas('${cur.concept}')">Technical Spec</button>
             <button class="btn secondary" onclick="window.focusGraphFromAtlas('${cur.concept}')">Causal Graph</button>
@@ -4796,7 +5335,7 @@ renderStandardsTab();
       <div style="margin-bottom:10px;">
         <div style="display:flex; justify-content:space-between; font-size:0.83rem; font-weight:700; margin-bottom:3px;" ${hoverAttr(`Discipline: ${disc}`, `Contributes <strong>${arr.length} foundational theories</strong> grounding the world model's equations, rules, and normative dilemmas.`)}><span>${esc(disc)}</span><span>${arr.length} theories</span></div>
         <div style="background:#edf1f7; border-radius:6px; height:11px; overflow:hidden; margin-bottom:5px;"><div style="width:${(arr.length / maxD * 100).toFixed(0)}%; height:100%; background:${colors[idx % colors.length]};"></div></div>
-        <div>${arr.map(t => `<span class="link-chip" style="font-size:0.74rem;" onclick="window.openConceptFromAtlas('${t["@id"]}')" ${hoverAttr(t["rdfs:label"], `<strong>${esc(t["aie:discipline"] || disc)}</strong><br>${esc((t["aie:narrativeWhat"] || t["skos:definition"] || "").slice(0, 260))}<br><br><em>Click to open full theory profile &amp; IEEE references.</em>`)}>${esc(t["rdfs:label"])}</span>`).join("")}</div>
+        <div>${arr.map(t => `<span class="link-chip" style="font-size:0.74rem;" onclick="window.openConceptFromAtlas('${t["@id"]}')" ${hoverAttr(t["rdfs:label"], `<strong>${esc(t["aie:discipline"] || disc)}</strong><br>${esc((t["aie:narrativeWhat"] || t["skos:definition"] || "").slice(0, 260))}<br><br><em>Click to open full theory profile &amp; references.</em>`)}>${esc(t["rdfs:label"])}</span>`).join("")}</div>
       </div>`).join("");
   }
 
@@ -5124,7 +5663,7 @@ renderStandardsTab();
       const el = document.getElementById("atlasMatrixCellDetail");
       if (!el) return;
       el.innerHTML = `<div class="callout"><strong>${rels.length} Relations: <code>${srcCat}</code> &rarr; <code>${tgtCat}</code></strong> (showing top 15)</div>
-        <div style="max-height:200px; overflow-y:auto;"><table><thead><tr><th>Source</th><th>Predicate</th><th>Target</th><th>Explanation</th></tr></thead><tbody>
+        <div><table><thead><tr><th>Source</th><th>Predicate</th><th>Target</th><th>Explanation</th></tr></thead><tbody>
         ${rels.slice(0, 15).map(r => `<tr>
           <td><span class="link-chip" onclick="window.openConceptFromAtlas('${r["aie:sourceConcept"]}')">${esc(EXT_INDEX[r["aie:sourceConcept"]]?.["rdfs:label"] || short(r["aie:sourceConcept"]))}</span></td>
           <td><code>${esc(short(r["aie:relationPredicate"]))}</code></td>
@@ -5136,7 +5675,7 @@ renderStandardsTab();
 })();
 
 </script>
-<!-- INLINED: atlas-blueprints.js (81.5 KB) -->
+<!-- INLINED: atlas-blueprints.js (81.4 KB) -->
 <script>
 /* ============================================================================
    ANALYTIC AI ETHICS (AIE-DWM v3.0) — 7 ADDITIONAL MULTI-TIER LAYERED BLUEPRINTS
@@ -5251,15 +5790,15 @@ renderStandardsTab();
           <h4 style="margin:5px 0 3px; font-size:1.0rem; color:var(--aie-navy);">${esc(c["rdfs:label"])}</h4>
           <div style="font-size:0.81rem; color:#334155;"><strong>Definition:</strong> ${esc(c["skos:definition"] || c["rdfs:comment"] || "")}</div>
           ${c["aie:narrativeWhy"] ? `<div style="font-size:0.78rem; color:#0f766e; margin-top:4px;"><strong>Why It Matters:</strong> ${esc(c["aie:narrativeWhy"])}</div>` : ""}
-          ${intu ? `<div style="margin-top:4px; font-size:0.77rem; background:#f5f3ff; padding:4px 8px; border-radius:5px; border:1px solid #ddd6fe; color:#4c1d95;"><strong>Plain-Language Intuition:</strong> ${esc(intu)}</div>` : ""}
-          ${refs.length ? `<div style="margin-top:4px; font-size:0.73rem; color:#475569;"><strong>IEEE Refs:</strong> ${refs.slice(0, 2).map(rf => `<a href="${esc(rf.url)}" target="_blank" rel="noopener">${esc(trunc(rf.ieee, 72))} &#8599;</a>`).join(" &middot; ")}</div>` : ""}
+          ${intu ? `<div style="margin-top:4px; font-size:0.77rem; background:#f5f3ff; padding:4px 8px; border-radius:5px; border:1px solid #ddd6fe; color:#4c1d95;"><strong>Conceptual Intuition:</strong> ${esc(intu)}</div>` : ""}
+          ${refs.length ? `<div style="margin-top:4px; font-size:0.73rem; color:#475569;"><strong>References:</strong> ${refs.slice(0, 2).map(rf => `<a href="${esc(rf.url)}" target="_blank" rel="noopener">${esc(trunc(rf.ieee, 72))} &#8599;</a>`).join(" &middot; ")}</div>` : ""}
         </div>
         <div style="flex:1.4; min-width:240px; border-left:2px solid #e2e8f0; padding-left:12px;">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px;">
             <strong style="font-size:0.78rem; color:var(--aie-navy);">OWL 2 Links: <span style="color:#0d7377;">${inR.length} In</span> · <span style="color:#d97706;">${outR.length} Out</span></strong>
             <button class="btn secondary" style="padding:3px 9px; font-size:0.74rem;" onclick="window.openConceptFromAtlas('${esc(uri)}')">Full Audit &rarr;</button>
           </div>
-          <div style="max-height:110px; overflow-y:auto; font-size:0.75rem; line-height:1.45;">
+          <div style="font-size:0.75rem; line-height:1.45;">
             ${outR.slice(0, 6).map(r => `<div><span style="color:#d97706;font-weight:700;">&rarr; ${esc(short(r["aie:relationPredicate"]))}</span>: ${esc(IDX[r["aie:targetConcept"]]?.["rdfs:label"] || short(r["aie:targetConcept"]))}</div>`).join("")}
             ${inR.slice(0, 6).map(r => `<div><span style="color:#0d7377;font-weight:700;">&larr; ${esc(short(r["aie:relationPredicate"]))}</span>: ${esc(IDX[r["aie:sourceConcept"]]?.["rdfs:label"] || short(r["aie:sourceConcept"]))}</div>`).join("")}
           </div>
@@ -5853,7 +6392,7 @@ renderStandardsTab();
       <marker id="bp4Loop" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1 L10 5 L0 9 z" fill="#be123c"/></marker>
     </defs>`;
     out += `<text x="24" y="34" font-size="15" font-weight="800" fill="#0f1b3d">AIE-DWM v6.3 EXECUTABLE MATHEMATICAL &amp; DEONTIC RULE PIPELINE (STEP t &rarr; STEP t+1)</text>`;
-    out += `<text x="24" y="54" font-size="11.5" fill="#475569">Hover any stage for a plain-English explanation · Click Levels 1–4 boxes to filter the ${allRules.length} executable IF-THEN rules below</text>`;
+    out += `<text x="24" y="54" font-size="11.5" fill="#475569">Hover any stage for an intuitive explanation · Click Levels 1–4 boxes to filter the ${allRules.length} executable IF-THEN rules below</text>`;
 
     const hoverAttr = (t, b) => `onmouseenter="window.AIEHoverUI && window.AIEHoverUI.show(event, ${esc(JSON.stringify(t))}, ${esc(JSON.stringify(b))})" onmousemove="window.AIEHoverUI && window.AIEHoverUI.move(event)" onmouseleave="window.AIEHoverUI && window.AIEHoverUI.hide()"`;
 
@@ -5893,7 +6432,7 @@ renderStandardsTab();
     svg.innerHTML = out;
 
     listEl.innerHTML = `<div style="margin-bottom:8px; font-size:0.82rem; color:var(--muted);">Showing <strong>${filtered.length}</strong> of ${allRules.length} executable IF-THEN rules ${bp4SelectedStage ? `(Level ${bp4SelectedStage})` : "(All Levels)"}</div>` +
-      `<div class="grid grid-2" style="gap:8px; max-height:360px; overflow-y:auto;">` +
+      `<div class="grid grid-2" style="gap:8px;">` +
       filtered.map(r => {
         const ru = r["dwm:uncertainty"];
         return `<div style="background:#fff; border:1px solid #d9e1ef; border-left:4px solid #d97706; border-radius:7px; padding:9px 11px; cursor:pointer;" onclick="window.openConceptFromAtlas('${esc(r.dvId)}')">
@@ -6008,7 +6547,7 @@ renderStandardsTab();
         <strong>${grp ? `${grp.label} (${docsToShow.length} Documents)` : `All ${ONT.normativeDocuments.length} Normative AI Ethics Documents in Governance Stack`}</strong>
         ${grp ? `<button class="btn secondary" style="padding:3px 9px; font-size:0.76rem;" onclick="window.BlueprintVariantsUI.selectBP5Group('ALL')">Show All ${ONT.normativeDocuments.length}</button>` : ""}
       </div>
-      <div class="grid grid-3" style="gap:8px; max-height:310px; overflow-y:auto;">
+      <div class="grid grid-3" style="gap:8px;">
         ${docsToShow.map(d => `<div style="background:#fff; border:1px solid #d9e1ef; border-radius:7px; padding:8px 10px; cursor:pointer;" onclick="window.openConceptFromAtlas('${esc(d["@id"])}')">
           <div style="font-size:0.72rem; font-weight:700; color:#4f46e5;">${esc(d["aie:yearAdopted"])} · ${esc(d["aie:bindingForce"])}</div>
           <div style="font-size:0.84rem; font-weight:800; color:var(--aie-navy); margin:2px 0;">${esc(d["rdfs:label"])}</div>
@@ -7694,7 +8233,7 @@ Return ONLY valid JSON:
 
       <div class="grid grid-2">
         <div class="card">
-          <h3>Triggered IF-THEN Deontic &amp; Threshold Rules (${sim.uniqueFiredRules.length} · Plain-Language Intuition)</h3>
+          <h3>Triggered IF-THEN Deontic &amp; Threshold Rules (${sim.uniqueFiredRules.length})</h3>
           <div style="max-height:240px; overflow-y:auto;">
             ${sim.uniqueFiredRules.length ? sim.uniqueFiredRules.map(r => {
               const dvObj = (ONT.derivedVariables || []).find(d => short(d["@id"]) === r.variable);
@@ -7706,12 +8245,12 @@ Return ONLY valid JSON:
           </div>
         </div>
         <div class="card">
-          <h3>Strictly Citation-Grounded AI Ethics Copilot (Anti-Hallucination URI &amp; IEEE Verifier)</h3>
-          <p style="font-size:0.8rem; color:var(--muted); margin-top:0;">Every answer is locked strictly to your verified <strong>AIE-DWM v6.2</strong> simulation outputs, Hohfeldian legal conflicts, ontology URIs, and IEEE catalog — unverified citations are automatically flagged &amp; blocked.</p>
+          <h3>Strictly Citation-Grounded AI Ethics Copilot (Anti-Hallucination URI &amp; Reference Verifier)</h3>
+          <p style="font-size:0.8rem; color:var(--muted); margin-top:0;">Every answer is locked strictly to your verified <strong>AIE-DWM v6.3</strong> simulation outputs, Hohfeldian legal conflicts, ontology URIs, and reference catalog — unverified citations are automatically flagged &amp; blocked.</p>
           <div style="display:flex; flex-wrap:wrap; gap:5px; margin-bottom:8px;">
-            <button type="button" class="btn secondary" style="padding:3px 8px; font-size:0.71rem;" onclick="window.LLMSimUI.askQuickFollowup('Check EU AI Act Art. 5 &amp; Art. 27 compliance and cite exact ontology URIs and IEEE references.')">EU AI Act Compliance</button>
+            <button type="button" class="btn secondary" style="padding:3px 8px; font-size:0.71rem;" onclick="window.LLMSimUI.askQuickFollowup('Check EU AI Act Art. 5 &amp; Art. 27 compliance and cite exact ontology URIs and references.')">EU AI Act Compliance</button>
             <button type="button" class="btn secondary" style="padding:3px 8px; font-size:0.71rem;" onclick="window.LLMSimUI.askQuickFollowup('Identify all active cross-jurisdictional legal conflicts and recommend harmonizing actions with citations.')">Legal Conflicts &amp; Remedies</button>
-            <button type="button" class="btn secondary" style="padding:3px 8px; font-size:0.71rem;" onclick="window.LLMSimUI.askQuickFollowup('Evaluate this simulation from Rawlsian, Capabilities (Sen/Nussbaum), and Precautionary perspectives citing verified IEEE refs.')">Moral Philosophy Audit</button>
+            <button type="button" class="btn secondary" style="padding:3px 8px; font-size:0.71rem;" onclick="window.LLMSimUI.askQuickFollowup('Evaluate this simulation from Rawlsian, Capabilities (Sen/Nussbaum), and Precautionary perspectives citing verified references.')">Moral Philosophy Audit</button>
           </div>
           <div style="display:flex; gap:8px; margin-bottom:10px;">
             <input type="text" id="llmFollowupInput" placeholder="Ask a strictly grounded AI ethics or treaty compliance question...">
@@ -7853,7 +8392,7 @@ Return ONLY valid JSON:
         return `<div style="background:#f8f9fd; border:1px solid var(--border); border-radius:7px; padding:9px 11px; margin-bottom:8px; font-size:0.82rem;">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:5px;">
             <strong style="color:var(--aie-navy);">Q: ${esc(it.q)}</strong>
-            <span class="pill ${badgeCls}" style="font-size:0.65rem;">Verified: ${rd.verifiedUris} URIs · ${rd.verifiedRefs} IEEE Refs · ${rd.blockedCount} Blocked${it.offlineFallback ? " (Offline Audit)" : ""}</span>
+            <span class="pill ${badgeCls}" style="font-size:0.65rem;">Verified: ${rd.verifiedUris} URIs · ${rd.verifiedRefs} Refs · ${rd.blockedCount} Blocked${it.offlineFallback ? " (Offline Audit)" : ""}</span>
           </div>
           <div style="white-space:pre-wrap; line-height:1.5;">${rd.html}</div>
         </div>`;
@@ -8009,7 +8548,7 @@ Return ONLY valid JSON:
       ``,
       ...(sim.narrative?.recommendations || []).map((r, i) => `${i + 1}. ${r}`),
       ``,
-      `## 7. Grounded IEEE References & Normative Instruments (${refs.length})`,
+      `## 7. Grounded References & Normative Instruments (${refs.length})`,
       ``,
       ...refs.slice(0, 30).map((rf, i) => `${i + 1}. ${rf.ieee} ${rf.url ? `[Open Source](${rf.url})` : ""}`),
       ``
@@ -8596,7 +9135,7 @@ Return ONLY valid JSON:
       examples: ["Start in Tab 1 to see the whole AI ethics world visually.", "Move to Tab 6 whenever you want to run live policy simulations."] },
     { badge: "Tab 1 · Step 3 of 24", pinLabel: "3 · 16 Visual Views", title: "Ontology Atlas: All 16 Visual Views in One Clean Strip", targetTab: "atlas", targetLens: "layered", targetId: "atlasHeaderCard", scrollMode: "belowSticky",
       whatYouSee: "One unified numbered strip (Views 1–16) letting you inspect the entire Analytic AI Ethics ontology from 16 complementary angles — from executive posters to rule flows.",
-      whatYouAchieve: "Hover any view button for a plain-English preview of what it reveals, then click to switch immediately without losing your place.",
+      whatYouAchieve: "Hover any view button for a concise preview of what it reveals, then click to switch immediately without losing your place.",
       examples: ["Views 1–9 cover interactive architecture, loops, stories, and taxonomy.", "Views 10–16 offer big-screen all-concept walls and governance stacks."] },
     { badge: "Atlas View 1 · Step 4 of 24", pinLabel: "4 · Vertical Blueprint", title: "View 1: Print-Ready Vertical Layered Blueprint & PDF Export", targetTab: "atlas", targetLens: "layered", targetId: "lens-layered", scrollMode: "belowSticky",
       whatYouSee: "Six color-coded vertical tiers with large, crisp typography showing Normative Treaties, 138 State Variables, 72 Derived Indices, Philosophy, Actors/Actions, and Feedback Loops.",
@@ -8612,10 +9151,10 @@ Return ONLY valid JSON:
       examples: ["Click 'Low-Cost Quick Wins' to surface high-impact entry reforms.", "Click any row to jump directly into its Causal Flow River."] },
     { badge: "Atlas View 5 · Step 7 of 24", pinLabel: "7 · Feedback Loop Theater", title: "View 5: Animated Feedback Loop Theater (28 Loops)", targetTab: "atlas", targetLens: "looptheater", targetId: "lens-looptheater", scrollMode: "belowSticky",
       whatYouSee: "All 28 reinforcing and balancing feedback loops with an interactive orbital diagram, Play/Pause pulse stepper, tipping points, and 40%-transparent glass hover cards.",
-      whatYouAchieve: "Watch how vicious harm spirals compound or balancing audit loops stabilize the system — hover any node, arrow, or loop badge for an instant plain-English explanation.",
+      whatYouAchieve: "Watch how vicious harm spirals compound or balancing audit loops stabilize the system — hover any node, arrow, or loop badge for an instant explanation.",
       examples: ["Hover any box or '+'/'−' circle on the loop to read its causal role.", "Press 'Play Pulse' to watch the signal travel around the cycle."] },
     { badge: "Atlas Views 6–8 · Step 8 of 24", pinLabel: "8 · Stories, Theories & Actors", title: "Views 6, 7 & 8: Ethics Stories, Philosophy & Stakeholders", targetTab: "atlas", targetLens: "storyteller", targetId: "lens-storyteller", scrollMode: "belowSticky",
-      whatYouSee: "View 6 offers 16 plain-English guided ethics stories; View 7 maps all 68 philosophical/religious/CS theories & connectivity; View 8 maps all 45 affected stakeholders & actors.",
+      whatYouSee: "View 6 offers 16 guided ethics stories; View 7 maps all 68 philosophical/religious/CS theories & connectivity; View 8 maps all 45 affected stakeholders & actors.",
       whatYouAchieve: "Turn deep moral philosophy and stakeholder impacts into executive narratives — and launch any of the 16 stories straight into the live Simulator in one click.",
       examples: ["Walk through 'Closing the Ethics-Washing Gap' in View 6.", "Check View 8 to see how impacts affect citizens, workers, and regulators."] },
     { badge: "Atlas View 9 · Step 9 of 24", pinLabel: "9 · Taxonomy Tree", title: "View 9: Collapsible Taxonomy Tree & Full Inspector", targetTab: "atlas", targetLens: "taxonomy", targetId: "lens-taxonomy", scrollMode: "belowSticky",
@@ -8639,8 +9178,8 @@ Return ONLY valid JSON:
       whatYouAchieve: "Rank countries with full transparency, verify why 6 data-sparse nations are never fabricated, and compare 4 multi-year scenarios side by side on one 12-pillar radar.",
       examples: ["Sort by 'Rights %' or filter by Europe/EU, Americas, or Asia-Pacific.", "Scroll slightly below to compare 4 reference scenarios on the 12-pillar radar."] },
     { badge: "Tab 3 · Step 14 of 24", pinLabel: "14 · Concept Explorer", title: "Concept, Document & Causal Neighborhood Explorer", targetTab: "explorer", targetId: "explorerWorkbench", scrollMode: "belowSticky",
-      whatYouSee: "Instant search across 600+ concepts, 88 subfields, 34 treaties, formulas, rules, and theories — with both Plain-English Explanation Cards and an interactive Causal Graph.",
-      whatYouAchieve: "Audit exact definitions, What/Why narratives, mathematical formulas, uncertainty sigmas, and clickable IEEE scholarly references for any item in the model.",
+      whatYouSee: "Instant search across 600+ concepts, 88 subfields, 34 treaties, formulas, rules, and theories — with structured Specification Cards, Analytic Equations, empirical data sources, and an interactive Causal Graph.",
+      whatYouAchieve: "Audit exact definitions, What/Why narratives, Analytic Equations with intuitive walkthroughs, data sources with examples, uncertainty sigmas, and clickable references for any item in the model.",
       examples: ["Filter by 'Normative Documents (34)' or 'AI Ethics Subfields (88)'.", "Switch to 'Visual Causal Neighborhood Graph' to hop across neighbors."] },
     { badge: "Tab 4 · Step 15 of 24", pinLabel: "15 · Multilateral & OWL 2", title: "Executive Domains, Multilateral Crosswalks & W3C OWL 2", targetTab: "standards", targetId: "tab-standards", scrollMode: "belowSticky",
       whatYouSee: "The 4 Executive Policy Domains, 5 Multilateral Crosswalks (UN, UNESCO, OECD, CoE, EU), 88-Subfield Matrix, 34 Hohfeldian normative treaties, 5 APIs, and BibTeX/OWL 2 exports.",
@@ -11241,7 +11780,7 @@ Return ONLY valid JSON:
         <div>
           <span class="pill emerald">READY FOR SUBMISSION / AUDIT</span>
           <span class="pill purple">${esc(sec["rdfs:label"])}</span>
-          <span class="pill">${govDocs.length} Treaties · ${conflicts.triggered.length} Legal Conflicts · ${refs.length} IEEE Refs</span>
+          <span class="pill">${govDocs.length} Treaties · ${conflicts.triggered.length} Legal Conflicts · ${refs.length} References</span>
         </div>
         <div style="display:flex; gap:7px; flex-wrap:wrap;">
           <button type="button" class="btn" style="padding:5px 11px; font-size:0.78rem; background:#0d7377; border-color:#0d7377;" onclick="window.MinisterialToolkitUI.exportFriaMarkdown()">&#128221; Download FRIA/EIA (.md)</button>
@@ -11382,7 +11921,7 @@ window.AIEHoverUI = (function () {
     const MAIN_TAB_TIPS = {
       atlas: ["1. Ontology Atlas", "Interactive 16-view visual atlas of the entire Analytic AI Ethics Dynamic World Model — vertical print-ready architecture, constellation, causal flow river, feedback loops, taxonomy tree, and 4K concept walls."],
       benchmarks: ["2. Country & Sector Benchmarks", "Compare 24 evidence-verified countries across 12 ethical risk pillars and 9 high-stakes sectors, inspect 4-way scenario radar matrices, and audit the 6 insufficient-evidence gated nations."],
-      explorer: ["3. Concept, Document & Graph Explorer", "Search and audit all 600+ ontology entities — exact definitions, intuitive What/Why narratives, LaTeX/DSL equations, IF-THEN rules, IEEE references, and interactive causal neighborhood graphs."],
+      explorer: ["3. Concept, Document & Graph Explorer", "Search and audit all 600+ ontology entities — exact definitions, What/Why narratives, Analytic Equations, empirical data sources, IF-THEN rules, references, and interactive causal neighborhood graphs."],
       standards: ["4. Documents, APIs & OWL2", "Inspect the 4 Executive Policy Domains, 5 Multilateral Crosswalks (UN/UNESCO/OECD/CoE/EU), 88 AI Ethics subfields, 34 normative treaties, 5 live APIs, and W3C OWL 2 DL schemas."],
       datadirectory: ["5. Country AI Ethics Data", "Direct access to 14 ranked 100%-free structured country datasets (GIRAI, UNESCO RAM, OECD.AI AIM, WJP, V-Dem, FMTI, OWID/IEA) with per-country matching and CSV export."],
       simulator: ["6. AI Ethics Simulator", "Run counterfactual 6–15 year AI ethics policy simulations with OpenRouter LLMs, live 9-channel Cholesky Monte-Carlo, What-If Sandbox, Pareto Optimizer, Causal Path Finder, and Ministerial Compliance & FRIA/EIA Toolkit."]
@@ -11394,7 +11933,7 @@ window.AIEHoverUI = (function () {
       flow: ["3. Causal Flow River", "Trace how any single governance action (52 levers) or ethical shock (40 events) ripples step-by-step into state variables, risk pillars, and downstream human impacts."],
       matrix: ["4. Leverage Heatmap", "Sortable decision matrix ranking all governance actions by ethical risk reduction, implementation lag, fiscal cost tier, and explicit normative trade-offs."],
       looptheater: ["5. Feedback Loop Theater", "Animated orbital theater of all 28 reinforcing and balancing feedback loops with play/pause pulse stepping, tipping points, policy levers, and glass hover explanations."],
-      storyteller: ["6. Guided Ethics Stories", "16 plain-English executive briefings explaining major AI ethics dilemmas (ethics-washing, fairness impossibility, LAWS, ghost work, parasocial AI) with 1-click simulation."],
+      storyteller: ["6. Guided Ethics Stories", "16 executive briefings explaining major AI ethics dilemmas (ethics-washing, fairness impossibility, LAWS, ghost work, parasocial AI) with 1-click simulation."],
       connmatrix: ["7. Connectivity & Philosophy", "Concept-type × concept-type OWL 2 relation matrix alongside all 68 interdisciplinary philosophical, theological, sociological, psychological, and CS ethics theories."],
       stakeholders: ["8. Stakeholder Impact", "Inspect all 45 multi-scale moral patients and institutional actors — seeing which impacts affect them, which actions they enact, and which treaties protect them."],
       taxonomy: ["9. Taxonomy Tree", "Collapsible BFO-aligned OWL 2 class hierarchy with Expand/Collapse All on the left and a full-height, full-width member & axiom inspector on the right."],
@@ -11420,6 +11959,29 @@ window.AIEHoverUI = (function () {
       btn.addEventListener("mouseenter", (e) => show(e, tip[0], tip[1]));
       btn.addEventListener("mousemove", move);
       btn.addEventListener("mouseleave", hide);
+    });
+
+    // Topbar & key UI controls 40%-transparent glass help
+    const CONTROL_TIPS = [
+      ["#btnDownloadOntology", "Download Complete Ontology", "Export 100% of the Analytic AI Ethics World Model with all entities, equations, 105 rules, uncertainty profiles, data sources, countries, references & 5,029 relations in JSON, JSON-LD, OWL 2 Turtle (.ttl), OWL 2 RDF/XML (.owl), or CSV."],
+      ["#aieThemeSelect", "Display Theme & Accessibility", "Switch between Standard Light Mode, high-contrast Dark Mode, Colorblind-Safe Okabe-Ito palette, or WCAG AAA High Contrast mode."],
+      ["#btnSharePermalink", "Copy Shareable Permalink", "Copies a direct URL capturing your active tab, Atlas visualization, selected concept, country, scenario preset, and theme."],
+      [".tour-btn", "Interactive 24-Step Guided Tour", "Step-by-step spotlight walkthrough explaining every tab, visualization, mathematical model, and ministerial compliance tool."],
+      ["header.topbar .settings-btn:last-of-type", "Settings & API Configuration", "Configure your OpenRouter model/API key, adjust font size, or toggle 40%-transparent glass mouseover help ON/OFF."],
+      ["#topCostBadge", "OpenRouter Session Spend", "Tracks live API spend for LLM-assisted simulations in this browser session. Deterministic simulations, Atlas, Explorer, and Compliance tools cost $0.00."],
+      [".font-controls", "Display Text Scaling", "Scale all interface typography down (A−) or up (A+) for comfortable reading on laptops or large conference screens."],
+      ["#btnNavBack", "Return to Previous Workspace (Alt+←)", "Jump right back to the exact previous tab, Ontology Atlas visualization, and scroll position you navigated from."],
+      ["#expModeCard", "Concept Specification Card", "Shows exact definitions, empirical data sources & examples, Analytic Equations with intuitive walkthroughs, IF-THEN rules, references, and relations."],
+      ["#expModeGraph", "Interactive Causal Neighborhood Graph", "Visualizes direct inbound drivers (left) and outbound effects (right) around the selected concept. Hover any box or arrow for details; click to recenter."],
+      ["#atlasRelFilterBar", "Filter Cross-Layer Arrows", "Focus the Layered Blueprint arrows on a specific mechanism family: Analytic equations, IF-THEN rules, Normative treaties, Governance levers, Shocks, Impacts, or Philosophy."],
+      ["#btnRunLlmSim", "Run Full AI Ethics Policy Simulation", "Translates your scenario into world-model parameters, runs counterfactual & Monte-Carlo dynamics vs. Business-As-Usual, and generates executive charts & reports."]
+    ];
+    CONTROL_TIPS.forEach(([sel, title, body]) => {
+      const el = document.querySelector(sel);
+      if (!el) return;
+      el.addEventListener("mouseenter", (e) => show(e, title, body));
+      el.addEventListener("mousemove", move);
+      el.addEventListener("mouseleave", hide);
     });
   }
 
